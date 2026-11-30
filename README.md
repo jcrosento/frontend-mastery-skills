@@ -25,14 +25,15 @@ Set up the front-end skills in this project. Run these in order, from the projec
 Finish by telling me in two lines what READY means I can now say.
 ```
 
-After that pull request is merged, two phrases work in every new chat of that project:
+After that pull request is merged, three phrases work in every new chat of that project:
 
 | Say | What happens |
 |-----|--------------|
 | `Improve this project` | The agent checks the tools, reads the project (site or app, how it runs, which look is approved), measures it on a phone-sized screen, tells you the three findings that matter most, fixes those three on a branch with one commit each, measures again, and opens a pull request with before and after. Say it again for the next three. |
 | `Pinterest board` | The agent takes the pins you saved (a folder you name, `design/pins/<board>/`, or images attached to the chat), measures the palette, writes a style guide and stops. Reply `approve` and it applies the colours on a branch and opens a pull request. |
+| `Inspiration` | The agent reads your own Pinterest board through Pinterest's API and the Behance projects you saved from your browser, measures the palette, counts tags, tools and page make-up, writes a style guide, and prints `READY`, `THIN`, `MIXED` or `OFF` with the next step. Reply `approve` and it plans a new site or a redesign, builds it, and checks the code against the guide. Needs Python 3.9 or newer; see [Inspiration](#inspiration-pinterest-api-and-behance). |
 
-How it holds together: step 4 writes `.cursor/rules/frontend-mastery.mdc`, a rule Cursor adds to every chat in the project ([Cursor rules](https://cursor.com/docs/rules)), so the phrases do not depend on the agent choosing the right skill. Both phrases start with `check`, which prints the exact line to run when something is missing, so a Cloud Agent on a fresh machine repairs itself. `brief` prints the steps in a fixed order from the project's own files; when it finds a backend, `fe-guard` comes first and the change stays UI only.
+How it holds together: step 4 writes `.cursor/rules/frontend-mastery.mdc`, a rule Cursor adds to every chat in the project ([Cursor rules](https://cursor.com/docs/rules)), so the phrases do not depend on the agent choosing the right skill. Every phrase starts with `check`, which prints the exact line to run when something is missing, so a Cloud Agent on a fresh machine repairs itself. `brief` prints the steps in a fixed order from the project's own files; when it finds a backend, `fe-guard` comes first and the change stays UI only.
 
 What a new project should expect: an empty folder has nothing to measure, so the first `Improve this project` says so and asks what to build. `fe-seo` and `fe-perf` need the deployed address, not the dev server. The scripts measure; they do not judge taste. That is `fe-second-eye`, run by a different model or by you.
 
@@ -54,7 +55,7 @@ npx skills add jcrosento/frontend-mastery-skills -g -a cursor -y --skill fe-mast
 # update later
 npx skills update -g
 ```
-A full install is 38 skills; `npx skills list -g` should show all of them. Companion skills, all optional:
+A full install is 39 skills; `npx skills list -g` should show all of them. Companion skills, all optional:
 ```bash
 npx skills add pbakaus/impeccable -g -a cursor -y                    # design vocabulary and interface audits
 npx skills add emilkowalski/skills -g -a cursor -y                   # interaction and motion craft (app profile)
@@ -111,6 +112,8 @@ How Cursor decides what to load: the one-line description of every installed ski
 /fe-ux-audit Audit the Send Money screen on a phone. Run the script first and paste its output, then do the by-hand list.
 /fe-second-eye Judge the before and after of this screen. You did not build it. Open only the packet folder.
 /fe-pinterest My saved pins are in ~/boards/warm-studio. Make a style guide. Change nothing in the app yet.
+/fe-inspire Read my Pinterest board "Warm studio" and the Behance pages in design/saved. Paste the VERDICT and NEXT lines. Change nothing in the app yet.
+/fe-inspire Plan a redesign from design/style-guide/warm-studio. Show me the ROLE lines before you edit anything.
 /fe-layers Read https://reference.example into layers and show me the draft spec in plain words. Build nothing yet.
 /fe-layers Gate the dev server against design/layers/site/spec.json. Fix only the layer it names, one layer per commit, and stop if it says STUCK.
 ```
@@ -159,6 +162,7 @@ In Cursor you can also run `/add-plugin figma`. For WordPress sites install the 
 | Build | `fe-build` | Slop-free Astro / React / Bricks implementation |
 | Build | `fe-editable` | Builder-like editability: content schemas, slots, visual-edit friendly structure |
 | Learn | `fe-pinterest` | A Pinterest board or a folder of saved pins becomes a style guide: a measured palette with contrast checked, plus type, shape, imagery and mood, and proposed tokens. Never opens Pinterest by script and never copies a pin into the project |
+| Learn | `fe-inspire` | The user's own Pinterest boards through the official API v5, and Behance projects from pages the user saved, become a style guide with a scripted verdict: READY, THIN, MIXED or OFF, each with the next step. Plans a new site or a redesign and checks the built code against the guide. Python, no packages required. Never fetches behance.net or pinterest.com and stores nothing that names a pin |
 | Build | `fe-layers` | A site rebuilt or migrated one layer at a time, like layers in a photo editor: pages, structure, colour, type, space, shape, depth, motion, interaction. Reads a reference site into a spec a person approves, writes it as CSS variables, then gates every page on a phone and a wide screen per layer. A passed layer is locked; three tries without a gain stops and asks |
 | Build | `fe-imagery` | Text to image for hero art, illustrations, empty states, icons and social cards: prompt recipe, model choice, export sizes, and a record of how each image was made. Never a screen mockup |
 | Build | `fe-motion` | 60fps, reduced-motion-safe animation that tells a story |
@@ -175,7 +179,7 @@ In Cursor you can also run `/add-plugin figma`. For WordPress sites install the 
 ## The loop
 
 ```
-LEARN  -> fe-learn (tutorials) + fe-scan + fe-audit (own/any live site) + fe-ux-audit (screens) + fe-seo (search) + fe-inspect (inspirations) + fe-pinterest (moodboards) + fe-layers read (a reference site, layer by layer) + fe-competitor (market) + fe-wp-audit (WordPress) + fe-keywords (demand)
+LEARN  -> fe-learn (tutorials) + fe-scan + fe-audit (own/any live site) + fe-ux-audit (screens) + fe-seo (search) + fe-inspect (inspirations) + fe-pinterest (moodboards) + fe-inspire (Pinterest API and saved Behance pages, with a verdict) + fe-layers read (a reference site, layer by layer) + fe-competitor (market) + fe-wp-audit (WordPress) + fe-keywords (demand)
 THINK  -> fe-concept picks a point of view and signature move
 SYSTEM -> fe-extract -> fe-system -> fe-consistency -> fe-schema -> fe-figma-sync
 BUILD  -> fe-build + fe-editable + fe-motion + fe-imagery (a whole-site rebuild or migration: fe-layers, one layer per change, gated per layer)
@@ -183,6 +187,30 @@ GATE   -> fe-responsive -> fe-perf -> fe-judge -> fe-second-eye (not the builder
 REFLECT-> fe-memory logs this project's misses; fe-master writes what worked into design/knowledge/
 FAMILY (several products) -> fe-family -> fe-drift, then fe-states / fe-forms / fe-shell on what failed
 ```
+
+## Inspiration: Pinterest API and Behance
+
+`fe-inspire` is one Python script. It needs Python 3.9 or newer and no packages. With [Pillow](https://pypi.org/project/pillow/) installed (`python3 -m pip install --user pillow`) colour is measured from the pictures; without it the script still runs and says the evidence is THIN.
+
+```bash
+python3 skills/fe-inspire/scripts/inspire.py doctor                       # what is installed, and whether Pinterest answers
+python3 skills/fe-inspire/scripts/inspire.py boards                       # the boards your token can read
+python3 skills/fe-inspire/scripts/inspire.py collect --name warm-studio --board "Warm studio" --behance design/saved
+python3 skills/fe-inspire/scripts/inspire.py plan design/style-guide/warm-studio          # new site or redesign; edits nothing
+python3 skills/fe-inspire/scripts/inspire.py judge design/style-guide/warm-studio --css src   # is the built code on the guide
+```
+
+Every `collect` and `judge` ends with a `VERDICT` line and a `NEXT` line, and exits 0 for READY, 1 for a problem, 2 when it could not run. The same files give the same verdict whichever model runs it.
+
+| Source | How it is read | What is kept |
+|--------|----------------|--------------|
+| Pinterest | The official API v5 with your own token, your own boards only. Setup: `skills/fe-inspire/references/pinterest-api.md` | The palette measured across the board. No pin id, title, link or picture is written; [Pinterest's developer guidelines](https://policy.pinterest.com/en/developer-guidelines) forbid storing API data |
+| Behance | Project pages you save from your own browser ("Webpage, Complete") into `design/saved/`. How and why: `skills/fe-inspire/references/behance.md` | Title, designer and link for credit; tags, tools and page make-up as counts. Nothing is fetched from behance.net: [Adobe's terms](https://www.adobe.com/legal/terms.html) forbid automated data gathering |
+| A folder of images | `--folder <dir>` | The palette only |
+
+What has and has not been proven: the colour engine is tested value for value against `fe-pinterest`'s on every run. The Pinterest client was built from Pinterest's published API description and tested against a stand-in, not a live account. The Behance reader was tested on pages written to match the structure public parsers rely on, not on a page saved from the live site. Run `inspire.py doctor` with your token and `inspire.py behance <one saved page>` first; both print plainly what they found.
+
+**Keeping usage low in Cursor.** The scripts do the measuring and the judging of anything that has a number, so a fast, inexpensive model can run the whole flow by following the `NEXT` lines: it does not have to reason about whether a palette is coherent. Spend a stronger model, from a different company than the builder, in one place only: `fe-second-eye` on the before and after screenshots at the end. Do not paste saved pages or `palette.json` into a chat; `inspire.py behance <file>` prints the dozen lines that matter.
 
 ## Grade the skills
 

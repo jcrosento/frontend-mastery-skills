@@ -1,5 +1,5 @@
 ---
-description: What to do when the user says "Improve this project" or "Pinterest board", and the rules every UI change follows
+description: What to do when the user says "Improve this project", "Pinterest board" or "Inspiration", and the rules every UI change follows
 alwaysApply: true
 ---
 <!-- frontend-mastery-skills rule 1. Written by fe-master/scripts/project.mjs setup. Run setup again to refresh it; do not edit by hand. -->
@@ -15,7 +15,7 @@ The front-end skills are in `{{SKILLS}}/`. Read a skill's `SKILL.md` before usin
 - One change per commit. After each, run the same script that found the problem and paste what it printed. A number you did not measure is not reported.
 - You do not grade your own work. Opinion scores come from `fe-second-eye`, run by a model from another company or by the user.
 - When a script prints STUCK or ASK, or cannot run, stop and tell the user in plain words what happened and what you need.
-- Scan output and saved pins stay out of git (`design/reports/`, `design/pins/`).
+- Scan output, saved pins and saved pages stay out of git (`design/reports/`, `design/pins/`, `design/saved/`).
 
 ## "Improve this project"
 
@@ -41,3 +41,13 @@ Also: "pinterest", "my board", "moodboard", "use these pins".
    - if `design/layers/<name>/spec.json` exists: `node {{SKILLS}}/fe-layers/scripts/layers.mjs colour <that spec> design/style-guide/<board>/tokens.proposed.json`, then `layers.mjs css <that spec> --out <the project's layers.css>`, then `layers.mjs gate <dev server address> --spec <that spec> --layer colour --allow-loopback-fixture` until colour passes (the address is the one `project.mjs brief` prints, `http://127.0.0.1:<port>`; the tools refuse the name `localhost`);
    - otherwise follow `fe-system`, starting from `tokens.proposed.json`.
    Colour, type and corner shape change. Layout and behaviour do not. Open a pull request with a before and after of two screens.
+
+## "Inspiration"
+
+Also: "inspire", "Behance", "read my Pinterest board", "new look", "redesign from my references". Needs Python 3.9 or newer.
+
+1. `node {{SKILLS}}/fe-master/scripts/project.mjs check`, as above. Then `python3 {{SKILLS}}/fe-inspire/scripts/inspire.py doctor`.
+2. Ask which board and which Behance projects. A board is read through Pinterest's API with the user's own token (`{{SKILLS}}/fe-inspire/references/pinterest-api.md`). Behance projects are pages the user saved from their own browser into `design/saved/` (`{{SKILLS}}/fe-inspire/references/behance.md`). Never fetch behance.net or pinterest.com with a script or a browser tool. With no token and no saved page, say so and ask once.
+3. `python3 {{SKILLS}}/fe-inspire/scripts/inspire.py collect --name <guide> --board "<board>" --behance design/saved`. It ends with a `VERDICT` line and a `NEXT` line. Do what `NEXT` says. On THIN or MIXED, ask the user for references; do not edit the files to change the verdict.
+4. On READY, fill the by-eye parts as `fe-inspire` says, show the user the guide in plain words and whose work it drew on, and stop until the user says "approve".
+5. On "approve": `inspire.py plan design/style-guide/<guide>` (new site or redesign; it edits nothing), then do its steps in order on a branch named `look/<guide>`. Then `inspire.py judge design/style-guide/<guide> --css <styles folder>` until it prints `VERDICT READY`, and `fe-second-eye` for the opinion. Open a pull request.

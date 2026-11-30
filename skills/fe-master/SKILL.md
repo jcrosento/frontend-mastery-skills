@@ -11,14 +11,15 @@ metadata:
 
 You are the conductor. You do not build until you understand, and you do not finish until you have learned.
 
-## Day to day: two phrases
+## Day to day: three phrases
 
-Run once in a new project, from its root: `node <skills>/fe-master/scripts/project.mjs setup`. It writes `.cursor/rules/frontend-mastery.mdc`, an always-on rule, so these phrases do the same thing in every chat, and it keeps `design/reports/` and `design/pins/` out of git.
+Run once in a new project, from its root: `node <skills>/fe-master/scripts/project.mjs setup`. It writes `.cursor/rules/frontend-mastery.mdc`, an always-on rule, so these phrases do the same thing in every chat, and it keeps `design/reports/`, `design/pins/` and `design/saved/` out of git.
 
 | The user says | What runs |
 |---------------|-----------|
 | "Improve this project" | `scripts/project.mjs check` (READY, or the fix lines to run) -> `scripts/project.mjs brief` (reads the project: site or app, how it runs, what look is approved; prints the steps in order) -> the top three findings are told, then fixed on a branch, one commit each, each re-measured -> a pull request with before and after |
 | "Pinterest board" | `check` -> the pins as files -> `fe-pinterest` -> the user says "approve" -> the colour layer through `fe-layers` if a spec exists, else `fe-system` -> a pull request |
+| "Inspiration" | `check` -> `fe-inspire`: `inspire.py doctor` -> `collect` (the user's board through Pinterest's API, Behance pages they saved) -> its `NEXT` line -> the user says "approve" -> `plan` -> build -> `judge --css` until READY -> `fe-second-eye` -> a pull request. Needs Python 3.9 |
 
 The rule is the short form; `templates/frontend-mastery.mdc` is its source. If the rule is missing, do what the table says anyway. `brief` writes nothing; when it finds a backend, `fe-guard` comes before any screen is opened.
 
@@ -37,6 +38,7 @@ Classify the request and pick the path:
 | UX or accessibility audit of a screen, flow or app | fe-ux-audit (script first, then the ten heuristics by hand) -> fe-second-eye for a second evaluator |
 | SEO audit, not indexed, not ranking | fe-seo (reach, then signals, then speed) -> fe-schema and fe-keywords for the fixes. Site profile only |
 | A Pinterest board, saved pins or a moodboard to turn into a style guide | fe-pinterest (the user saves the pins; the script measures the palette and checks contrast; type, shape and imagery by eye) -> the user approves -> fe-system. On an app it changes the skin only; fe-guard still runs |
+| "Inspiration", Behance projects, or the user's own Pinterest board read through its API, for a new site or a redesign | fe-inspire (Python: collects, measures, prints READY, THIN, MIXED or OFF with the next step; never fetches behance.net or pinterest.com) -> the user approves -> `inspire.py plan` -> fe-system or fe-layers -> `inspire.py judge --css` -> fe-second-eye |
 | Migrate a website, or rebuild a site to match a reference site | fe-layers (read the reference or the old site into layers -> the user approves `spec.json` -> colour may come from fe-pinterest instead -> build one layer per change -> gate every page per layer; REGRESSED undoes, STUCK asks) -> fe-second-eye -> fe-last-eye. fe-seo for redirects before launch |
 | Generate or replace an image | fe-imagery. Never as a screen mockup; options for a screen are fe-variants |
 | Copy a poster or map legend | fe-legend |
