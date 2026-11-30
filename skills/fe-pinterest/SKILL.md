@@ -45,6 +45,7 @@ node skills/fe-pinterest/scripts/palette.mjs <folder> --name <board-name>
 | Next | Skill |
 |------|-------|
 | Make the approved colours real tokens | `fe-system`, starting from `tokens.proposed.json`. On an existing project, `fe-extract` first, so the board is compared with what is already there |
+| The user's own board read through Pinterest's API, or Behance projects | `fe-inspire`. Same palette engine, same files, plus a scripted verdict |
 | Several products sharing one look | `fe-family` |
 | Pictures in the board's style | `fe-imagery`, with the guide's imagery section as the prompt palette |
 | Does the built screen match the board | `fe-second-eye`. The model that wrote the guide does not judge the result |

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnBounded } from '../scripts/run-bounded.mjs';
-import { NEEDED, RULE_PATH, check, planFor, readProject, ruleText, setup, skillsPath } from '../skills/fe-master/scripts/project.mjs';
+import { NEEDED, RULE_PATH, check, inspireNote, planFor, readProject, ruleText, setup, skillsPath } from '../skills/fe-master/scripts/project.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skillsDir = join(root, 'skills');
@@ -19,12 +19,13 @@ function project(pkg, files = {}) {
   return dir;
 }
 
-test('day to day: the two phrases are where an agent will meet them, and everything the rule names exists', () => {
+test('day to day: the phrases are where an agent will meet them, and everything the rule names exists', () => {
   assert.match(front('fe-master'), /improve this project/i, 'fe-master must be picked for "Improve this project"');
   assert.match(front('fe-pinterest'), /Pinterest board/, 'fe-pinterest must be picked for "Pinterest board"');
   const rule = ruleText('.agents/skills');
   assert.match(rule, /^---\ndescription: .+\nalwaysApply: true\n---\n/, 'Cursor applies a rule to every chat only with alwaysApply: true');
-  for (const phrase of ['## "Improve this project"', '## "Pinterest board"']) assert.ok(rule.includes(phrase), phrase);
+  assert.match(front('fe-inspire'), /inspiration/i, 'fe-inspire must be picked for "Inspiration"');
+  for (const phrase of ['## "Improve this project"', '## "Pinterest board"', '## "Inspiration"']) assert.ok(rule.includes(phrase), phrase);
   assert.equal(rule.includes('{{'), false);
   // The lines that keep a phrase from doing damage. Each is a promise made to the user, so each is pinned.
   for (const promise of [
@@ -36,15 +37,21 @@ test('day to day: the two phrases are where an agent will meet them, and everyth
     'Never open pinterest.com with a script or a browser tool, and never guess a palette by eye',
     'Layout and behaviour do not.',
     'the tools refuse the name `localhost`',
+    'Never fetch behance.net or pinterest.com with a script or a browser tool.',
+    'do not edit the files to change the verdict',
+    'stop until the user says "approve"',
   ]) assert.ok(rule.includes(promise), `the rule lost a promise: ${promise}`);
   const improve = rule.slice(rule.indexOf('## "Improve this project"'), rule.indexOf('## "Pinterest board"'));
   assert.ok(improve.indexOf('project.mjs check') < improve.indexOf('project.mjs brief') && improve.indexOf('project.mjs brief') < improve.indexOf('Tell the user, before editing'), 'check, then brief, then tell, then edit');
-  const board = rule.slice(rule.indexOf('## "Pinterest board"'));
+  const board = rule.slice(rule.indexOf('## "Pinterest board"'), rule.indexOf('## "Inspiration"'));
+  const inspire = rule.slice(rule.indexOf('## "Inspiration"'));
+  assert.ok(inspire.indexOf('inspire.py doctor') < inspire.indexOf('inspire.py collect') && inspire.indexOf('inspire.py collect') < inspire.indexOf('says "approve"') && inspire.indexOf('says "approve"') < inspire.indexOf('inspire.py plan') && inspire.indexOf('inspire.py plan') < inspire.indexOf('inspire.py judge'), 'doctor, collect, approve, plan, then judge the build');
+  assert.ok(inspire.indexOf('inspire.py judge') < inspire.indexOf('fe-second-eye'), 'the measured verdict comes before the opinion, and does not replace it');
   assert.ok(board.indexOf('palette.mjs') < board.indexOf('wait for "approve"') && board.indexOf('wait for "approve"') < board.indexOf('layers.mjs colour'), 'nothing is applied before the user approves the guide');
   assert.ok(rule.split('\n').length < 80, 'the rule is loaded in every chat, so it stays short');
   const skills = readdirSync(skillsDir);
   for (const name of new Set(rule.match(/\bfe-[a-z-]+\b/g))) assert.ok(skills.includes(name), `the rule names ${name}, which is not a skill`);
-  for (const [, path] of rule.matchAll(/\.agents\/skills\/([\w./-]+\.(?:mjs|md))/g)) assert.ok(existsSync(join(skillsDir, path)), `the rule names ${path}, which does not exist`);
+  for (const [, path] of rule.matchAll(/\.agents\/skills\/([\w./-]+\.(?:mjs|md|py))/g)) assert.ok(existsSync(join(skillsDir, path)), `the rule names ${path}, which does not exist`);
   for (const name of NEEDED) assert.ok(skills.includes(name), name);
   for (const name of new Set(rule.match(/\bfe-[a-z-]+\b/g))) assert.ok(NEEDED.includes(name), `check must look for ${name}, because the rule uses it`);
 });
@@ -85,7 +92,7 @@ test('day to day: setup writes the rule once, keeps private folders out of git, 
     assert.deepEqual(setup(dir, { skillsDir: join(dir, '.agents/skills') }).wrote, [RULE_PATH, '.gitignore']);
     const rule = readFileSync(join(dir, RULE_PATH), 'utf8');
     assert.ok(rule.includes('node .agents/skills/fe-master/scripts/project.mjs check'), 'paths are written as typed from the project root');
-    assert.equal(readFileSync(join(dir, '.gitignore'), 'utf8'), "node_modules/\ndesign/reports/\n# front-end skills: scan output, saved pins and the scripts' own packages stay out of git\ndesign/pins/\n.agents/node_modules/\n");
+    assert.equal(readFileSync(join(dir, '.gitignore'), 'utf8'), "node_modules/\ndesign/reports/\n# front-end skills: scan output, saved pins, saved pages and the scripts' own packages stay out of git\ndesign/pins/\ndesign/saved/\n.agents/node_modules/\n");
     assert.deepEqual(setup(dir, { skillsDir: join(dir, '.agents/skills') }).wrote, []);
     writeFileSync(join(dir, RULE_PATH), 'my own rule');
     assert.equal(setup(dir).ok, false);
@@ -119,4 +126,15 @@ test('day to day: check says NOT READY with the line to run, and READY only when
     const inRepo = await spawnBounded(process.execPath, [script, 'setup'], { cwd: root, timeoutMs: 30_000 });
     assert.equal(inRepo.code, 2, 'setup must not write a rule into the skills repository itself');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('day to day: "Inspiration" is reported beside READY and a missing Python never blocks the other phrases', () => {
+  const none = inspireNote(skillsDir, ['no-such-python-here']);
+  assert.equal(none.ok, false);
+  assert.match(none.line, /^NOTE {3}"Inspiration" needs Python 3\.9 or newer, which was not found here\. The other two phrases are not affected\.$/);
+  const bare = mkdtempSync(join(tmpdir(), 'fe-bare-'));
+  try { assert.match(inspireNote(bare).line, /fe-inspire is not installed/); } finally { rmSync(bare, { recursive: true, force: true }); }
+  const here = inspireNote(skillsDir);
+  assert.equal(here.ok, true, here.line);
+  assert.match(here.line, /^OK {5}"Inspiration" can run here too \(Python 3\.\d+; \d+\/\d+ selftest checks passed/);
 });

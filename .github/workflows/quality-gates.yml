@@ -39,3 +39,28 @@ jobs:
         run: npm audit --audit-level=high
       - name: Run the single public verification entrypoint
         run: npm run verify
+
+  # fe-inspire is written in Python. The job above runs its tests on the runner's own Python without Pillow;
+  # this one runs them on the oldest and newest supported versions with Pillow, so picture decoding is exercised.
+  inspire-python:
+    # Pinned: Python 3.9 is the oldest version the script supports and is not built for newer runner images.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Pillow
+        run: python -m pip install pillow
+      - name: Run the fe-inspire tests with picture decoding
+        run: |
+          set -o pipefail
+          python -B -m unittest discover -s test/python -p "test_*.py" 2>&1 | tee python-tests.log
+          if grep -q "skipped=" python-tests.log; then echo "Tests were skipped, so picture decoding was not exercised."; exit 1; fi
+      - name: Run the fe-inspire selftest
+        run: python -B skills/fe-inspire/scripts/inspire.py --selftest

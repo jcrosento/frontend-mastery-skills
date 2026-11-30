@@ -3,3 +3,6 @@ node_modules/
 *.log
 # Local scan output may contain private business/site data; never add scan artifacts to the public repo.
 design/reports/
+# Python bytecode from fe-inspire and its tests
+__pycache__/
+*.pyc

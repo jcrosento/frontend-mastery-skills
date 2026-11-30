@@ -17,9 +17,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const SKILLS_DIR = resolve(HERE, '..', '..');
 export const RULE_PATH = join('.cursor', 'rules', 'frontend-mastery.mdc');
 const MARK = 'frontend-mastery-skills rule';
-const IGNORED = ['design/reports/', 'design/pins/', '.agents/node_modules/'];
-// The skills the two day-to-day phrases reach. A partial install that lacks one of these would stop halfway.
-export const NEEDED = ['fe-master', 'fe-scan', 'fe-audit', 'fe-ux-audit', 'fe-responsive', 'fe-guard', 'fe-build', 'fe-system', 'fe-pinterest', 'fe-layers', 'fe-second-eye', 'fe-last-eye', 'fe-memory'];
+const IGNORED = ['design/reports/', 'design/pins/', 'design/saved/', '.agents/node_modules/'];
+// The skills the day-to-day phrases reach. A partial install that lacks one of these would stop halfway.
+export const NEEDED = ['fe-master', 'fe-scan', 'fe-audit', 'fe-ux-audit', 'fe-responsive', 'fe-guard', 'fe-build', 'fe-system', 'fe-pinterest', 'fe-inspire', 'fe-layers', 'fe-second-eye', 'fe-last-eye', 'fe-memory'];
 const INSTALL = 'npx skills add jcrosento/frontend-mastery-skills -a cursor -y';
 
 const BACKEND_PACKAGES = /^(prisma|@prisma\/client|drizzle-orm|mongoose|mongodb|pg|mysql2|better-sqlite3|@neondatabase\/serverless|@supabase\/supabase-js|firebase|firebase-admin|express|fastify|hono|koa|@trpc\/server|next-auth|@auth\/core|@clerk\/.+|lucia|stripe|convex|@vercel\/postgres|@upstash\/redis)$/;
@@ -86,8 +86,25 @@ export function setup(root, { skillsDir = SKILLS_DIR, force = false } = {}) {
   if (!existsSync(target) || readFileSync(target, 'utf8') !== text) { mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, text); wrote.push(RULE_PATH); }
   const ignore = join(root, '.gitignore'); const now = existsSync(ignore) ? readFileSync(ignore, 'utf8') : '';
   const lines = now.split(/\r?\n/).map(line => line.trim()); const missing = IGNORED.filter(line => !lines.includes(line));
-  if (missing.length) { writeFileSync(ignore, `${now}${now && !now.endsWith('\n') ? '\n' : ''}${now.includes('# front-end skills') ? '' : '# front-end skills: scan output, saved pins and the scripts\' own packages stay out of git\n'}${missing.join('\n')}\n`); wrote.push('.gitignore'); }
+  if (missing.length) { writeFileSync(ignore, `${now}${now && !now.endsWith('\n') ? '\n' : ''}${now.includes('# front-end skills') ? '' : '# front-end skills: scan output, saved pins, saved pages and the scripts\' own packages stay out of git\n'}${missing.join('\n')}\n`); wrote.push('.gitignore'); }
   return { ok: true, wrote };
+}
+
+// "Inspiration" is the one phrase that needs Python. It is reported beside READY and never blocks the other two.
+export function inspireNote(skillsDir = SKILLS_DIR, names = ['python3', 'python']) {
+  const script = join(skillsDir, 'fe-inspire', 'scripts', 'inspire.py');
+  if (!existsSync(script)) return { ok: false, line: 'NOTE   "Inspiration" cannot run: fe-inspire is not installed.' };
+  for (const name of names) {
+    const found = spawnSync(name, ['-c', 'import sys; print("%d.%d" % sys.version_info[:2])'], { encoding: 'utf8', timeout: 20_000 });
+    const [major, minor] = String(found.stdout || '').trim().split('.').map(Number);
+    if (found.status !== 0 || !(major > 3 || (major === 3 && minor >= 9))) continue;
+    const self = spawnSync(name, ['-B', script, '--selftest'], { encoding: 'utf8', timeout: 120_000 });
+    const last = String(self.stdout || self.stderr || '').trim().split('\n').pop().slice(0, 140);
+    return self.status === 0
+      ? { ok: true, line: `OK     "Inspiration" can run here too (Python ${major}.${minor}; ${last}).` }
+      : { ok: false, line: `NOTE   "Inspiration" cannot run: fe-inspire failed its own checks on Python ${major}.${minor} (${last}). Reinstall the skills: ${INSTALL}` };
+  }
+  return { ok: false, line: 'NOTE   "Inspiration" needs Python 3.9 or newer, which was not found here. The other two phrases are not affected.' };
 }
 
 // Each line is [name, ok, how to fix it]. `deep` also starts the browser and runs the installed scripts' own checks.
@@ -139,7 +156,8 @@ function selftest() {
       ['a database package makes it an app, and the port comes from the dev script', app.profile === 'app' && app.dev.url === 'http://127.0.0.1:5199' && app.backend.includes('package @prisma/client')],
       ['an app is guarded before any screen is opened', steps.findIndex(s => /fe-guard/.test(s)) > -1 && steps.findIndex(s => /fe-guard/.test(s)) < steps.findIndex(s => /Start the app/.test(s))],
       ['an approved spec is gated', steps.some(s => s.includes('layers.mjs gate http://127.0.0.1:5199 --spec design/layers/home/spec.json'))],
-      ['setup writes an always-on rule that names both phrases', first.ok && /alwaysApply: true/.test(rule) && rule.includes('"Improve this project"') && rule.includes('"Pinterest board"') && !rule.includes('{{')],
+      ['setup writes an always-on rule that names the three phrases', first.ok && /alwaysApply: true/.test(rule) && rule.includes('"Improve this project"') && rule.includes('"Pinterest board"') && rule.includes('"Inspiration"') && !rule.includes('{{')],
+      ['a machine without Python is told so, in a line that does not stop the other phrases', /^NOTE {3}"Inspiration" needs Python 3\.9 or newer/.test(inspireNote(SKILLS_DIR, ['no-such-python-here']).line)],
       ['setup twice changes nothing, and private folders are ignored once', again.ok && again.wrote.length === 0 && readFileSync(join(root, '.gitignore'), 'utf8').split('design/pins/').length === 2],
       ['a rule somebody else wrote is not replaced', !mine.ok && readFileSync(join(root, RULE_PATH), 'utf8') === 'my own rule'],
     ];
@@ -166,7 +184,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const lines = await check(root, { deep: !args.includes('--quick') });
     const bad = lines.filter(([, ok]) => !ok);
     for (const [name, ok] of lines) console.log(`${ok ? 'OK  ' : 'MISS'}  ${name}`);
-    if (!bad.length) { console.log('READY  "Improve this project" and "Pinterest board" can run here.'); process.exit(0); }
+    if (!bad.length) { console.log('READY  "Improve this project" and "Pinterest board" can run here.'); console.log(inspireNote().line); process.exit(0); }
     console.log('NOT READY  Run these, in order, then check again:');
     [...new Set(bad.map(([, , fix]) => fix))].forEach((fix, i) => console.log(`  ${i + 1}. ${fix}`));
     process.exit(1);

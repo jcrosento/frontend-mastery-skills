@@ -1,7 +1,7 @@
 {
   "name": "frontend-mastery-skills",
-  "version": "0.11.0",
-  "description": "Front-end designer skills for Cursor: scan and audit a site or an app, turn references and Pinterest boards into a style guide, build, and have the result judged by someone other than the builder. UI changes never touch the backend.",
+  "version": "0.12.0",
+  "description": "Front-end designer skills for Cursor: scan and audit a site or an app, turn references, Pinterest boards and Behance projects into a style guide, build, and have the result judged by someone other than the builder. UI changes never touch the backend.",
   "author": {
     "name": "jcrosento"
   },
@@ -14,7 +14,8 @@
     "accessibility",
     "seo",
     "style-guide",
-    "pinterest"
+    "pinterest",
+    "behance"
   ],
   "skills": "./skills/"
 }

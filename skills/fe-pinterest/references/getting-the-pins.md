@@ -10,7 +10,7 @@ Three ways, in the order to try them. All three end with image files in a folder
 
 Then run `palette.mjs` on the folder.
 
-## 2. The user's own boards through the official API (not scripted here)
+## 2. The user's own boards through the official API (use `fe-inspire`)
 
 Pinterest's API v5 lists the pins on boards the signed-in account owns or is a collaborator on. It needs a registered app and an access token from the user's own account.
 
@@ -21,7 +21,7 @@ GET https://api.pinterest.com/v5/boards/{board_id}/pins
 
 Reference: https://developers.pinterest.com/docs/api/v5/ and https://github.com/pinterest/pinterest-python-generated-api-client/blob/main/docs/BoardsApi.md
 
-This skill ships no script for it: it has not been run against a real account, and a token is a secret that does not belong in a prompt or a repo. If the user has an app and a token, they can download the images themselves into a folder and route 1 takes over.
+This skill ships no script for it. `fe-inspire` does: `python3 skills/fe-inspire/scripts/inspire.py collect --name <guide> --board "<board>"` reads the board with the user's own token, measures the same palette with the same engine, and writes the same `palette.json` and `tokens.proposed.json`. It keeps the token out of the repo and stores nothing that names a pin, as Pinterest's developer guidelines require (https://policy.pinterest.com/en/developer-guidelines). A token is a secret: it never goes in a prompt.
 
 ## 3. Somebody else's board
 
