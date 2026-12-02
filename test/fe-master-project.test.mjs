@@ -86,6 +86,66 @@ test('day to day: the project is read from its files, and a backend is guarded b
   } finally { for (const dir of [empty, site, app]) rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('day to day: a site of plain pages with a booking backend, its own rules and a written design system is read for what it is', () => {
+  const tours = project(null, { 'index.html': '<!doctype html>', 'tours/index.html': '<!doctype html>', 'functions/api/pay.js': '', 'apps-script/Code.gs': '', 'AGENTS.md': '# Rules', 'DESIGN.md': '# Design', 'assets/css/style.css': 'a{color:#0a6e7c}' });
+  const bare = project(null, { 'index.html': '<!doctype html>', 'functions/api/pay.js': '' });
+  try {
+    const read = readProject(tours);
+    assert.deepEqual([read.framework, read.profile, read.has.design, read.has.rules], ['plain HTML', 'app', 'DESIGN.md', ['AGENTS.md']]);
+    assert.deepEqual(read.backend, ['folder functions/', 'folder apps-script/']);
+    const plan = planFor(read, '.agents/skills');
+    const at = pattern => plan.findIndex(step => pattern.test(step));
+    assert.equal(at(/app-map\.mjs --strict/), -1, 'the route reader finds nothing on plain pages and exits 2, so it must not be a step');
+    assert.ok(at(/every folder with an index\.html is a page/) > -1, plan.join('\n'));
+    assert.ok(at(/own rules \(AGENTS\.md\)/) > -1 && at(/own rules/) < at(/UI only/) && at(/written down in DESIGN\.md/) > -1 && at(/written down in DESIGN\.md/) < at(/Start the app/), 'the project\'s rules and its look are read before anything is opened');
+    assert.ok(at(/is not a UI finding/) > at(/ux-audit\.mjs/), 'a backend that is not running is named right after the audit that will trip on it');
+    assert.equal(at(/No approved look yet/), -1, 'a written design system is an approved look');
+    assert.ok(at(/DESIGN\.md is the approved look/) > -1);
+    const plainPlan = planFor(readProject(bare), 's');
+    assert.ok(plainPlan.some(step => /No approved look yet/.test(step)) && !plainPlan.some(step => /written down|own rules/.test(step)), 'nothing is claimed that the files do not show');
+  } finally { for (const dir of [tours, bare]) rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('day to day: a workspace, another package manager and a product served by another stack are each read for what they are', async () => {
+  const mono = project({ name: 'mono', private: true, workspaces: { packages: ['apps/*', 'packages/*'] }, scripts: { dev: 'turbo dev' } }, {
+    'pnpm-lock.yaml': '', 'pnpm-workspace.yaml': 'packages:\n  - "apps/*"\n  - \'tools/site\'\n',
+    'apps/web/package.json': JSON.stringify({ name: 'web', scripts: { dev: 'next dev -p 3100', test: 'vitest' }, dependencies: { next: '15', react: '19', '@prisma/client': '6' } }),
+    'apps/api/package.json': JSON.stringify({ name: 'api', dependencies: { hono: '4' } }),
+    'packages/ui/package.json': JSON.stringify({ name: 'ui', dependencies: { react: '19' } }),
+    'apps/broken/package.json': 'not json',
+  });
+  const yarn = project({ name: 'shop', scripts: { dev: 'vite' }, devDependencies: { vite: '6' } }, { 'yarn.lock': '' });
+  const laravel = project({ name: 'crm', scripts: { dev: 'vite' }, devDependencies: { vite: '6' } }, { artisan: '#!/usr/bin/env php', 'index.html': '<!doctype html>' });
+  const split = project(null, { 'frontend/package.json': JSON.stringify({ name: 'fe', scripts: { dev: 'vite' }, devDependencies: { vite: '6' } }), 'backend/main.py': '' });
+  try {
+    const one = readProject(mono);
+    assert.deepEqual(one.fronts, [{ path: 'apps/web', framework: 'Next.js' }], 'a package with no framework, or one that cannot be read, is not a front end');
+    assert.deepEqual(planFor(one, '.agents/skills'), ['This folder is a workspace and its front end is in apps/web (Next.js). Run the brief from there and follow those steps: cd apps/web && node ../../.agents/skills/fe-master/scripts/project.mjs brief']);
+    assert.match(planFor(one, '/opt/skills')[0], /cd apps\/web && node \/opt\/skills\/fe-master/);
+    const web = readProject(join(mono, 'apps', 'web'));
+    assert.deepEqual([web.manager, web.dev.command, web.dev.url, web.profile], ['pnpm', 'pnpm dev', 'http://127.0.0.1:3100', 'app']);
+    assert.ok(planFor(web, 's').some(step => step.startsWith('pnpm test  on the untouched branch')));
+    mkdirSync(join(mono, 'tools', 'site'), { recursive: true }); writeFileSync(join(mono, 'tools', 'site', 'package.json'), JSON.stringify({ devDependencies: { astro: '5' } }));
+    const two = planFor(readProject(mono), 's');
+    assert.equal(two.length, 1);
+    assert.match(two[0], /more than one front end: apps\/web \(Next\.js\), tools\/site \(Astro\)\. Ask the user which one to improve/);
+    const brief = await spawnBounded(process.execPath, [script, 'brief'], { cwd: mono, timeoutMs: 30_000 });
+    assert.match(brief.stdout, /^ {2}workspace apps\/web \(Next\.js\), tools\/site \(Astro\)$/m);
+    assert.doesNotMatch(brief.stdout, /runs with/);
+
+    assert.deepEqual([readProject(yarn).manager, readProject(yarn).dev.command], ['yarn', 'yarn dev']);
+    const php = readProject(laravel); const steps = planFor(php, 's');
+    assert.deepEqual([php.framework, php.profile, php.dev.command, php.dev.url], ['Laravel', 'app', 'php artisan serve', 'http://127.0.0.1:8000'], 'the asset server is not the address where the screens are');
+    assert.ok(steps.some(step => step.includes('ux-audit.mjs http://127.0.0.1:8000/')) && steps.some(step => /README names another command or port/.test(step)));
+    assert.equal(steps.some(step => /app-map/.test(step)), false, 'the route reader is for JavaScript projects');
+    assert.ok(steps.findIndex(step => /UI only/.test(step)) < steps.findIndex(step => /Start the app/.test(step)));
+
+    const halves = readProject(split);
+    assert.deepEqual(halves.fronts, [{ path: 'frontend', framework: 'Vite' }], 'a front end beside a back end is found without a root package.json');
+    assert.match(planFor(halves, '.agents/skills')[0], /cd frontend && node \.\.\/\.agents\/skills\/fe-master/);
+  } finally { for (const dir of [mono, yarn, laravel, split]) rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('day to day: setup writes the rule once, keeps private folders out of git, and never replaces a rule it did not write', () => {
   const dir = project({ name: 'x' }, { '.gitignore': 'node_modules/\ndesign/reports/' });
   try {

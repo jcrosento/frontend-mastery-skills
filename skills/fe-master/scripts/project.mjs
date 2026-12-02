@@ -23,8 +23,49 @@ export const NEEDED = ['fe-master', 'fe-scan', 'fe-audit', 'fe-ux-audit', 'fe-re
 const INSTALL = 'npx skills add jcrosento/frontend-mastery-skills -a cursor -y';
 
 const BACKEND_PACKAGES = /^(prisma|@prisma\/client|drizzle-orm|mongoose|mongodb|pg|mysql2|better-sqlite3|@neondatabase\/serverless|@supabase\/supabase-js|firebase|firebase-admin|express|fastify|hono|koa|@trpc\/server|next-auth|@auth\/core|@clerk\/.+|lucia|stripe|convex|@vercel\/postgres|@upstash\/redis)$/;
-const BACKEND_FOLDERS = ['server', 'api', 'prisma', 'supabase', 'drizzle', 'convex', 'functions', 'app/api', 'pages/api', 'src/app/api', 'src/pages/api', 'src/server'];
+const BACKEND_FOLDERS = ['server', 'api', 'backend', 'prisma', 'supabase', 'drizzle', 'convex', 'functions', 'apps-script', 'app/api', 'pages/api', 'src/app/api', 'src/pages/api', 'src/server'];
 const FRAMEWORKS = [['next', 'Next.js', 3000], ['astro', 'Astro', 4321], ['@remix-run/react', 'Remix', 5173], ['nuxt', 'Nuxt', 3000], ['@sveltejs/kit', 'SvelteKit', 5173], ['gatsby', 'Gatsby', 8000], ['vite', 'Vite', 5173], ['react-scripts', 'Create React App', 3000]];
+
+// A product whose screens are not served by a JavaScript dev server. The file that proves it, and how it is usually started.
+const OTHER_STACKS = [['manage.py', 'Django', 'python manage.py runserver', 8000], ['artisan', 'Laravel', 'php artisan serve', 8000], ['config/routes.rb', 'Rails', 'bin/rails server', 3000], ['mix.exs', 'Phoenix', 'mix phx.server', 4000]];
+// Where a front end usually sits when the root package.json is only the workspace.
+const FRONT_FOLDERS = ['web', 'frontend', 'client', 'app', 'site', 'www', 'ui', 'dashboard', 'admin'];
+const LOCKS = [['pnpm-lock.yaml', 'pnpm'], ['yarn.lock', 'yarn'], ['bun.lockb', 'bun'], ['bun.lock', 'bun'], ['package-lock.json', 'npm']];
+
+// The package manager whose lock file is here or in a folder above (a workspace keeps one lock at its root).
+export function packageManager(root) {
+  let folder = resolve(root);
+  for (let level = 0; level < 5; level += 1) {
+    const hit = LOCKS.find(([file]) => existsSync(join(folder, file)));
+    if (hit) return hit[1];
+    if (existsSync(join(folder, '.git')) || dirname(folder) === folder) break;
+    folder = dirname(folder);
+  }
+  return 'npm';
+}
+
+// The folders of a workspace that hold a front end: [{ path, framework }].
+export function frontEnds(root, pkg) {
+  const at = (...parts) => join(root, ...parts);
+  const patterns = [...(Array.isArray(pkg?.workspaces) ? pkg.workspaces : pkg?.workspaces?.packages || [])];
+  if (existsSync(at('pnpm-workspace.yaml'))) for (const line of readFileSync(at('pnpm-workspace.yaml'), 'utf8').split(/\r?\n/)) { const hit = line.match(/^\s*-\s*['"]?([^'"#\s]+)/); if (hit) patterns.push(hit[1]); }
+  patterns.push('apps/*', 'packages/*', ...FRONT_FOLDERS);
+  const folders = new Set();
+  for (const pattern of patterns) {
+    const clean = pattern.replace(/^\.\//, '').replace(/\/\*\*?$/, '/*');
+    if (clean.startsWith('!') || clean.includes('..')) continue;
+    if (clean.endsWith('/*')) { const parent = clean.slice(0, -2); if (!parent.includes('*') && existsSync(at(parent))) for (const entry of readdirSync(at(parent), { withFileTypes: true })) if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules') folders.add(`${parent}/${entry.name}`); }
+    else if (!clean.includes('*') && existsSync(at(clean))) folders.add(clean);
+  }
+  const out = [];
+  for (const folder of [...folders].sort()) {
+    let sub = null; try { sub = JSON.parse(readFileSync(at(folder, 'package.json'), 'utf8')); } catch { continue; }
+    const deps = Object.keys({ ...sub.dependencies, ...sub.devDependencies });
+    const hit = FRAMEWORKS.find(([name]) => deps.includes(name));
+    if (hit) out.push({ path: folder, framework: hit[1] });
+  }
+  return out;
+}
 
 // How the skills folder is written in a command typed from the project root.
 export function skillsPath(root, skillsDir = SKILLS_DIR) {
@@ -36,40 +77,60 @@ export function skillsPath(root, skillsDir = SKILLS_DIR) {
 // Reads the project from its files. Nothing is run.
 export function readProject(root) {
   const at = (...parts) => join(root, ...parts);
-  const pkg = existsSync(at('package.json')) ? JSON.parse(readFileSync(at('package.json'), 'utf8')) : null;
+  let pkg = null; try { pkg = existsSync(at('package.json')) ? JSON.parse(readFileSync(at('package.json'), 'utf8')) : null; } catch { pkg = null; }
   const deps = pkg ? Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }) : [];
   const hit = FRAMEWORKS.find(([name]) => deps.includes(name));
-  const backend = [...deps.filter(name => BACKEND_PACKAGES.test(name)).map(name => `package ${name}`), ...BACKEND_FOLDERS.filter(folder => existsSync(at(folder))).map(folder => `folder ${folder}/`)];
+  const other = OTHER_STACKS.find(([file]) => existsSync(at(file)));
+  const backend = [...(other ? [`${other[1]} serves the pages`] : []), ...deps.filter(name => BACKEND_PACKAGES.test(name)).map(name => `package ${name}`), ...BACKEND_FOLDERS.filter(folder => existsSync(at(folder))).map(folder => `folder ${folder}/`)];
   const script = pkg?.scripts?.dev ? 'dev' : pkg?.scripts?.start ? 'start' : null;
   const port = Number((String(pkg?.scripts?.[script] || '').match(/(?:--port[= ]|-p |PORT=)(\d{2,5})/) || [])[1]) || (hit ? hit[2] : 3000);
-  const plain = !script && existsSync(at('index.html')); // a site of plain files: served as it is, nothing to build
+  const plain = !script && !other && existsSync(at('index.html')); // a site of plain files: served as it is, nothing to build
+  const manager = packageManager(root); const run = manager === 'npm' || manager === 'bun' ? `${manager} run` : manager;
   const folders = path => (existsSync(at(path)) ? readdirSync(at(path), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name) : []);
+  // A written design system the project already keeps (the open DESIGN.md form). It is the look; nothing here replaces it.
+  const design = ['DESIGN.md', 'docs/DESIGN.md', 'docs/design/DESIGN.md', 'design/DESIGN.md'].find(path => existsSync(at(path))) || null;
+  const rules = ['AGENTS.md', 'CLAUDE.md'].filter(path => existsSync(at(path)));
   const specs = folders('design/layers').filter(name => existsSync(at('design/layers', name, 'spec.json'))).map(name => `design/layers/${name}/spec.json`);
+  // The other stack serves the screens; a "dev" script beside it only builds the assets, so it is not the address to open.
+  const dev = other ? { command: other[2], url: `http://127.0.0.1:${other[3]}`, guessed: true } : script ? { command: `${run} ${script}`, url: `http://127.0.0.1:${port}` } : plain ? { command: 'npx --yes serve -l tcp://127.0.0.1:3000 .', url: 'http://127.0.0.1:3000' } : null;
   return {
-    empty: !pkg && !plain, name: pkg?.name || null, framework: hit ? hit[1] : plain ? 'plain HTML' : null, react: deps.includes('react'),
-    profile: backend.length ? 'app' : 'site', backend,
-    dev: script ? { command: `npm run ${script}`, url: `http://127.0.0.1:${port}` } : plain ? { command: 'npx --yes serve -l tcp://127.0.0.1:3000 .', url: 'http://127.0.0.1:3000' } : null,
+    empty: !pkg && !plain && !other, name: pkg?.name || null, framework: other ? other[1] : hit ? hit[1] : plain ? 'plain HTML' : null, react: deps.includes('react'),
+    profile: backend.length ? 'app' : 'site', backend, manager, other: Boolean(other),
+    fronts: hit || other || plain ? [] : frontEnds(root, pkg),
+    dev,
     tests: Boolean(pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)),
-    has: { specs, guides: folders('design/style-guide').map(name => `design/style-guide/${name}`), guard: existsSync(at('design/guard.json')), lessons: existsSync(at('design/LESSONS.md')), rule: existsSync(at(RULE_PATH)) },
+    has: { specs, design, rules, guides: folders('design/style-guide').map(name => `design/style-guide/${name}`), guard: existsSync(at('design/guard.json')), lessons: existsSync(at('design/LESSONS.md')), rule: existsSync(at(RULE_PATH)) },
   };
 }
 
 // The ordered steps for "Improve this project". Every line is a command or a named skill, so two runs do the same thing.
 export function planFor(project, skills) {
-  if (project.empty) return ['There is no package.json and no index.html here, so there is nothing to measure yet. Ask the user what to build; a new site starts with fe-master (site profile) and, if they have a reference site, fe-layers read.'];
+  if (project.fronts?.length) {
+    const from = front => `cd ${front.path} && node ${/^[/~]/.test(skills) ? skills : `${'../'.repeat(front.path.split('/').length)}${skills}`}/fe-master/scripts/project.mjs brief`;
+    return [project.fronts.length === 1
+      ? `This folder is a workspace and its front end is in ${project.fronts[0].path} (${project.fronts[0].framework}). Run the brief from there and follow those steps: ${from(project.fronts[0])}`
+      : `This folder is a workspace with more than one front end: ${project.fronts.map(front => `${front.path} (${front.framework})`).join(', ')}. Ask the user which one to improve, then run the brief from that folder, for example: ${from(project.fronts[0])}`];
+  }
+  if (project.empty) return ['There is no package.json and no index.html here, so there is nothing to measure yet. Ask the user what to build; a new site starts with fe-master (site profile) and, if they have a reference site, fe-layers read. If a product is here but something else serves it (Flask, Go, .NET), ask the user for the command that starts it and its address: every audit script takes an address.'];
   if (!project.dev) return ['package.json has no "dev" or "start" script, so no screen can be opened. Ask the user how the project is run before anything else.'];
   const url = project.dev.url; const run = (skill, file, rest = '') => `node ${skills}/${skill}/scripts/${file}${rest ? ` ${rest}` : ''}`;
   const steps = [`Read design/LESSONS.md and design/memory/ if they exist (fe-memory), so a past miss is not repeated.`];
+  if (project.has.rules?.length) steps.push(`This project has its own rules (${project.has.rules.join(', ')}). Read them first. Where they are stricter than these steps (which files may change, which checks run, who merges), they win.`);
+  if (project.has.design) steps.push(`The look is written down in ${project.has.design}. Read it before any change: its tokens, type and "never" list are the look. Add no colour, font, radius or spacing it does not name; a change to the look goes into that file first, on the user's word.`);
   if (project.profile === 'app') {
     steps.push(`Backend found (${project.backend.slice(0, 3).join(', ')}). UI only from here on.`);
     steps.push(project.has.guard ? `${run('fe-guard', 'guard.mjs', '--audit')}  must report no holes.` : 'Set up fe-guard first, in its own commit (design/guard.json from its template), then run guard.mjs --audit. No UI change before this passes.');
-    steps.push(`${run('fe-scan', 'app-map.mjs', '--strict')}  the screens and links, read from the code.`);
-    if (project.tests) steps.push('npm test  on the untouched branch. If it fails now, say so and stop: a broken start cannot be judged.');
+    if (project.framework === 'plain HTML') steps.push('The screens are the .html files: index.html is the home page and every folder with an index.html is a page. The route reader (app-map.mjs) is for JavaScript apps; do not run it here.');
+    else if (!project.other) steps.push(`${run('fe-scan', 'app-map.mjs', '--strict')}  the screens and links, read from the code.`);
+    if (project.tests) steps.push(`${project.manager || 'npm'} test  on the untouched branch. If it fails now, say so and stop: a broken start cannot be judged.`);
   }
+  if (project.dev.guessed) steps.push(`${project.framework} serves this product's pages, so the checks run against it, not against a JavaScript dev server. The usual command is below; if the project's README names another command or port, use that and swap the address in every step.`);
   steps.push(`Start the app: ${project.dev.command}  and wait for ${url}  (the tools refuse the name "localhost", so keep the number; if nothing answers there, use http://[::1]:${new URL(url).port} instead)`);
   steps.push(`${run('fe-ux-audit', 'ux-audit.mjs', `${url}/ --device mobile --allow-loopback-fixture`)}  then the same for the two screens used most. This is the "before".`);
+  if (project.framework === 'plain HTML' && project.backend.length) steps.push('Served as plain files, the backend is not running. A failed request to it (a 404 on /api/... and the console errors that follow) is expected here and is not a UI finding; leave it out of the ranking.');
   for (const spec of project.has.specs) steps.push(`${run('fe-layers', 'layers.mjs', `gate ${url} --spec ${spec} --allow-loopback-fixture`)}  follow its VERDICT line exactly.`);
-  if (!project.has.specs.length) steps.push('No approved look yet (no design/layers/<name>/spec.json). Fix what the audit found; do not invent a new look. A look comes from "Pinterest board" or from fe-layers read on a reference site.');
+  if (!project.has.specs.length && project.has.design) steps.push(`No layers spec, and none is needed: ${project.has.design} is the approved look. Fix what the audit found inside it. "Pinterest board" and "Inspiration" are for a new look, which here is a rebrand the user asks for by name.`);
+  else if (!project.has.specs.length) steps.push('No approved look yet (no design/layers/<name>/spec.json). Fix what the audit found; do not invent a new look. A look comes from "Pinterest board" or from fe-layers read on a reference site.');
   if (project.profile === 'site') steps.push('fe-responsive on the home page (320 to 1920 wide), then fe-audit to rank what was found. fe-seo and fe-perf need the deployed address, not the dev server: name them as not checked.');
   steps.push('Rank the findings by severity, take the top three, and continue with step 3 of the rule.');
   return steps;
@@ -140,7 +201,10 @@ function selftest() {
   const write = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
   try {
     const empty = readProject(root);
-    write('index.html', '<!doctype html>'); const plain = readProject(root); rmSync(join(root, 'index.html'));
+    write('index.html', '<!doctype html>'); const plain = readProject(root);
+    write('functions/api/pay.js', ''); const booking = planFor(readProject(root), 's');
+    write('DESIGN.md', '# Design'); write('AGENTS.md', '# Rules'); const locked = planFor(readProject(root), 's');
+    for (const name of ['DESIGN.md', 'AGENTS.md', 'index.html']) rmSync(join(root, name)); rmSync(join(root, 'functions'), { recursive: true });
     write('package.json', JSON.stringify({ name: 'site', scripts: { dev: 'astro dev' }, devDependencies: { astro: '5' } }));
     const site = readProject(root);
     write('package.json', JSON.stringify({ name: 'app', scripts: { dev: 'vite --port 5199', test: 'vitest' }, dependencies: { react: '19', '@prisma/client': '6' }, devDependencies: { vite: '6' } }));
@@ -148,7 +212,22 @@ function selftest() {
     const app = readProject(root); const steps = planFor(app, '.agents/skills');
     const first = setup(root); const rule = readFileSync(join(root, RULE_PATH), 'utf8'); const again = setup(root);
     writeFileSync(join(root, RULE_PATH), 'my own rule'); const mine = setup(root);
+    const work = mkdtempSync(join(tmpdir(), 'fe-workspace-'));
+    const put = (path, text) => { mkdirSync(dirname(join(work, path)), { recursive: true }); writeFileSync(join(work, path), text); };
+    put('package.json', JSON.stringify({ name: 'mono', private: true, workspaces: ['apps/*'], scripts: { dev: 'turbo dev' } })); put('pnpm-lock.yaml', '');
+    put('apps/web/package.json', JSON.stringify({ name: 'web', scripts: { dev: 'next dev' }, dependencies: { next: '15', react: '19' } }));
+    put('apps/api/package.json', JSON.stringify({ name: 'api', dependencies: { hono: '4' } }));
+    const mono = readProject(work); const web = readProject(join(work, 'apps', 'web'));
+    put('apps/docs/package.json', JSON.stringify({ name: 'docs', devDependencies: { astro: '5' } })); const two = readProject(work);
+    rmSync(work, { recursive: true, force: true });
+    write('manage.py', '#!/usr/bin/env python'); const django = readProject(root); const djangoSteps = planFor(django, 's'); rmSync(join(root, 'manage.py'));
     const checks = [
+      ['a workspace points at the folder that holds its one front end, with a command that works from there', mono.fronts.length === 1 && mono.fronts[0].path === 'apps/web' && planFor(mono, '.agents/skills').length === 1 && planFor(mono, '.agents/skills')[0].includes('cd apps/web && node ../../.agents/skills/fe-master/scripts/project.mjs brief')],
+      ['a workspace with two front ends asks which one, and never picks', two.fronts.length === 2 && /Ask the user which one/.test(planFor(two, 's')[0])],
+      ['an app inside a workspace runs with the workspace\'s package manager', web.manager === 'pnpm' && web.dev.command === 'pnpm dev' && web.framework === 'Next.js'],
+      ['a product served by another stack is measured at that stack\'s address, UI only', django.framework === 'Django' && !django.empty && django.profile === 'app' && django.dev.url === 'http://127.0.0.1:8000' && djangoSteps.some(step => /UI only/.test(step)) && djangoSteps.some(step => step.includes('ux-audit.mjs http://127.0.0.1:8000/')) && !djangoSteps.some(step => /app-map/.test(step))],
+      ['a site of plain pages with a backend folder is not sent to the route reader, and its unanswered backend calls are not findings', !booking.some(step => /app-map\.mjs --strict/.test(step)) && booking.some(step => /every folder with an index\.html is a page/.test(step)) && booking.some(step => /is not a UI finding/.test(step)) && booking.findIndex(step => /UI only/.test(step)) < booking.findIndex(step => /Start the app/.test(step))],
+      ['a project with a written design system and its own rules is told to follow them, not to find a new look', locked.some(step => /The look is written down in DESIGN\.md/.test(step)) && locked.some(step => /own rules \(AGENTS\.md\).*they win/.test(step)) && !locked.some(step => /No approved look yet/.test(step)) && booking.some(step => /No approved look yet/.test(step)) && !booking.some(step => /written down/.test(step))],
       ['a folder with no package.json is called empty and gets no measuring steps', empty.empty && planFor(empty, 's').length === 1],
       ['a folder of plain HTML files is a site that can be served and measured', !plain.empty && plain.framework === 'plain HTML' && planFor(plain, 's').some(step => /ux-audit\.mjs http:\/\/127\.0\.0\.1:3000\//.test(step))],
       ['no step names "localhost" as an address: the tools refuse that name', !/https?:\/\/localhost/.test([...planFor(plain, 's'), ...steps].join(' '))],
@@ -194,8 +273,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (args.includes('--json')) { console.log(JSON.stringify({ project, steps }, null, 2)); process.exit(0); }
     console.log(`PROJECT ${project.name || '(unnamed)'}  ${project.empty ? 'empty' : `${project.framework || 'unknown framework'}${project.react ? ', React' : ''}  profile: ${project.profile}`}`);
     if (project.backend.length) console.log(`  backend   ${project.backend.join(', ')}`);
-    if (project.dev) console.log(`  runs with ${project.dev.command}  at ${project.dev.url}`);
-    console.log(`  look      ${project.has.specs.length ? project.has.specs.join(', ') : 'none approved yet'}${project.has.guides.length ? `; style guides: ${project.has.guides.join(', ')}` : ''}`);
+    if (project.fronts.length) console.log(`  workspace ${project.fronts.map(front => `${front.path} (${front.framework})`).join(', ')}`);
+    else if (project.dev) console.log(`  runs with ${project.dev.command}  at ${project.dev.url}${project.dev.guessed ? '  (the usual command for this stack; the README may name another)' : ''}`);
+    console.log(`  look      ${[...(project.has.design ? [`written in ${project.has.design}`] : []), ...project.has.specs].join(', ') || 'none approved yet'}${project.has.guides.length ? `; style guides: ${project.has.guides.join(', ')}` : ''}`);
     console.log('STEPS');
     steps.forEach((step, i) => console.log(`  ${i + 1}. ${step}`));
     process.exit(0);

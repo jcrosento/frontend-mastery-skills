@@ -32,12 +32,36 @@ Each prints as `CHECK pass` or `CHECK fail`, with the number it measured.
 | accent reads on canvas | Under 4.5:1 | OFF |
 | on-accent reads on accent | Under 4.5:1 | OFF |
 | accent (and support) is a colour the references show | Its hue is more than 30 degrees from every strong colour seen in the set | OFF |
-| style files were found to check (`--css`) | No style file (`.css`, `.scss`, `.sass`, `.less`, `.pcss`), component file (`.astro`, `.vue`, `.svelte`, `.html`, `.jsx`, `.tsx`) or token file under the folders given | OFF |
-| the code uses only the guide's colours (`--css`) | A colour in the code is further than 0.02 in OKLab from every role in the guide | OFF |
+| style files were found to check (`--css`) | No style, markup or script file under the folders given | OFF |
+| colour could be read from the code (`--css`) | Files were found and not one colour could be read from them. A check that read nothing is not a pass | OFF |
+| the code uses only the guide's colours (`--css`) | A colour in the code is further than 0.02 in OKLab from every colour in the guide. Run only when colour was read | OFF |
 
 `NOTE` lines do not change the verdict: fewer than 12 references, a role changed by hand, or a guide with no `inspiration.json` (one written by `fe-pinterest`, which this judge also accepts).
 
 `OFF PALETTE` lines name each colour in the code the guide lacks, its number of uses, and the file and line of the first. Colours under 50% opacity are let through: they are overlays and shadows, not the palette.
+
+## What `--css` reads, and what it says it did not
+
+`--css .` reads the whole project; name folders to narrow it. `plan` reads the same way.
+
+- Read: hex, `rgb()`, `hsl()`, `oklch()`, `oklab()`; bare triplets in custom properties (`--primary: 222 47% 11%`, the shadcn form); the 18 basic colour names, in style files; Tailwind palette classes (`bg-blue-600`), with the default palette of the Tailwind version the nearest `package.json` names.
+- Files: style files (`.css`, `.scss`, `.sass`, `.less`, `.pcss`, `.styl`), markup (`.html`, `.astro`, `.vue`, `.svelte`, `.jsx`, `.tsx`, `.mdx` and server templates) and scripts (`.ts`, `.js`), where theme objects live.
+- Skipped: dependencies and build output, tests and stories, minified files, and folders that are not screens (`functions`, `api`, `server`, `backend`, `apps-script`, `scripts`, `docs`, `design`, `backups`). A skipped folder named outright with `--css` is read.
+
+Each of these prints a `NOTE` and is left for the eye, because a script that guessed would be wrong quietly:
+
+| NOTE | Why it is not judged |
+|------|----------------------|
+| Tailwind palette classes were read with the default palette | A project that redefines `blue` or `slate` is not read right |
+| colours inside dark-theme blocks or `dark:` classes were not judged | The guide describes one theme |
+| Not read: `color-mix()`, relative colours, `lab()`, `lch()`, `hwb()`, `color()` | The browser mixes or converts them; each is counted |
+| This project uses a component library | Its default theme is not in these files |
+| lines longer than 4000 characters were skipped | Minified or generated code |
+| The guide names colours beyond the seven roles | Added by hand; they count as on the palette |
+
+An `OFF PALETTE` colour is replaced by a guide colour, or, when the product needs it (an error red, a success green, a hover step), added by name to `tokens.proposed.json` with what it is for in `$description`, on the user's word.
+
+`plan` in its default mode prints `PLAN could not tell` and exits 2 when code is there and no colour could be read. It does not call a working product a new site.
 
 ## How colour is measured
 
@@ -59,5 +83,5 @@ Accessibility beyond colour contrast is `fe-audit` and `fe-ux-audit`. Performanc
 
 - Do not edit `palette.json` or `inspiration.json`. They are the record of what was measured.
 - Do not delete references to raise agreement without the user choosing which look stays.
-- Do not add a stray colour to `tokens.proposed.json` to silence an `OFF PALETTE` line. Either the colour has a role the user approved, or it goes.
+- Do not add a stray colour to `tokens.proposed.json` to silence an `OFF PALETTE` line. Either the colour has a named purpose the user approved, or it goes.
 - Do not lower a threshold. If a threshold is wrong for a project, say so to the user and record it in the guide under "Changed by hand".
