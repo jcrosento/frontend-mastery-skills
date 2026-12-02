@@ -4,7 +4,7 @@ description: "Reads the user's Pinterest boards through the official API v5 and 
 license: MIT
 metadata:
   author: jcrosento
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # fe-inspire
@@ -63,15 +63,16 @@ python3 skills/fe-inspire/scripts/inspire.py plan design/style-guide/<guide>
 
    - New site (no colours in the project yet): ordered steps through `fe-concept`, `fe-system` and `fe-build`.
    - Redesign: one `ROLE` line per colour saying keep, move or replace, with the file and line of what is there today; `LEFT OVER` lines for colours with no role; the fonts in use. Colour, type and corner shape change. Layout and behaviour do not, and `fe-guard` runs before any edit on a working app.
-   - `--mode new` or `--mode redesign` overrides the guess. `--css <dir>` names where the styles live when it is not `src`, `app` or `styles`.
+   - `--mode new` or `--mode redesign` overrides the guess. The whole project is read; `--css <dir>` narrows it to the folders that hold the screens.
+   - `PLAN could not tell` (exit 2) means code is there and no colour could be read from it. Ask the user; do not pick a mode for them.
 9. Do the plan's steps in order on a branch named `look/<guide>`, one commit per role.
 10. Judge the build, and repeat until it prints `VERDICT READY`:
 
 ```bash
-python3 skills/fe-inspire/scripts/inspire.py judge design/style-guide/<guide> --css src
+python3 skills/fe-inspire/scripts/inspire.py judge design/style-guide/<guide> --css .
 ```
 
-    Each `OFF PALETTE` line is a colour in the code that the guide lacks, with its first file and line. Map it to a role or remove it. Do not add it to the guide to make the line go away unless the user says so.
+    Each `OFF PALETTE` line is a colour in the code that the guide lacks, with its first file and line. Map it to a role or remove it. A colour the product needs (an error red, a success green) is added by name to `tokens.proposed.json` only on the user's word. `NOTE` lines say what was not judged: a dark theme, a component library's own colours, colour mixed in the browser. Check those by eye and say so.
 11. Hand before and after screenshots to `fe-second-eye`. A READY from this script is measured lines only; it is not a design review.
 
 ## Hand-offs
@@ -98,4 +99,4 @@ python3 skills/fe-inspire/scripts/inspire.py judge design/style-guide/<guide> --
 
 ## Limits
 
-The Pinterest client follows Pinterest's published API description and was tested against a stand-in, not a live account, when this was written: run `doctor` first and report what it prints. The Behance reader follows the page structure three public parsers rely on and was tested on made-up pages; a real page may differ, which is why every fact prints where it came from and `tools`, `stats` and listed colours are marked unverified. Layout is counted (blocks and picture shapes), not understood. Fonts are found only where a designer set them in a text block; fonts inside pictures are yours to name by eye. The verdict thresholds are reasons to look, not rulings.
+The Pinterest client follows Pinterest's published API description and was tested against a stand-in, not a live account, when this was written: run `doctor` first and report what it prints. The Behance reader follows the page structure three public parsers rely on and was tested on made-up pages; a real page may differ, which is why every fact prints where it came from and `tools`, `stats` and listed colours are marked unverified. The code reader takes hex, `rgb()`, `hsl()`, `oklch()`, `oklab()`, triplets in custom properties and Tailwind's default palette classes; it does not resolve `color-mix()`, a redefined Tailwind palette, a second theme or a component library's defaults, and says so in a `NOTE`. Layout is counted (blocks and picture shapes), not understood. Fonts are found only where a designer set them in a text block; fonts inside pictures are yours to name by eye. The verdict thresholds are reasons to look, not rulings.

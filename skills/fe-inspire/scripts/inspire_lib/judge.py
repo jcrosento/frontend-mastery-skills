@@ -16,6 +16,7 @@ from . import colour, cssread
 SAME = 0.02       # OKLab distance under which two colours look the same
 PAIRS = [("text", "canvas", colour.BODY_CONTRAST), ("text-muted", "canvas", colour.TEXT_CONTRAST), ("accent", "canvas", colour.TEXT_CONTRAST), ("on-accent", "accent", colour.TEXT_CONTRAST)]
 ORDER = ["OFF", "MIXED", "THIN", "READY"]
+ROLES = ("canvas", "surface", "border", "text", "text-muted", "accent", "support", "on-accent")
 NEXT = {
     "OFF": "Fix the lines marked fail, then run judge again. Do not change the guide to fit the code without the user saying so.",
     "MIXED": "Show the user the problems. Ask them to split the references into two guides or remove the smaller group, then collect again. Do not average two looks.",
@@ -110,11 +111,21 @@ def judge(folder, css=None):
                 off.append((value, entry))
         off.sort(key=lambda item: (-item[1]["uses"], item[0]))
         check(found["files"] > 0, "style files were found to check", "%d files under %s" % (found["files"], ", ".join(css)), "OFF")
-        check(not off, "the code uses only the guide's colours", "%d colour%s off the palette in %d files read" % (len(off), "" if len(off) == 1 else "s", found["files"]), "OFF")
+        if found["files"]:
+            # Files with no colour in them prove nothing: the colour is set somewhere this script cannot read.
+            check(bool(found["colours"]), "colour could be read from the code", "%d colours in %d files%s" % (len(found["colours"]), found["files"], "" if found["colours"] else ". It reads hex, rgb(), hsl(), oklch(), oklab(), triplets in custom properties and Tailwind palette classes. Pass the folder that holds the theme, or `--css .` for the whole project"), "OFF")
+        if found["colours"]:
+            check(not off, "the code uses only the guide's colours", "%d colour%s off the palette in %d files read" % (len(off), "" if len(off) == 1 else "s", found["files"]), "OFF")
         for value, entry in off[:12]:
             notes.append("OFF PALETTE %s  %d use%s  first at %s" % (value, entry["uses"], "" if entry["uses"] == 1 else "s", entry["where"][0]))
         if len(off) > 12:
             notes.append("OFF PALETTE and %d more." % (len(off) - 12))
+        if off:
+            notes.append("NOTE Each OFF PALETTE colour is either replaced by a guide colour, or, when the product needs it (an error red, a success green, a hover step), added by name to %s with what it is for in $description, on the user's word." % os.path.join(folder, "tokens.proposed.json"))
+        notes.extend(cssread.notes(found, css))
+    extra = [name for name in roles if name not in ROLES]
+    if extra:
+        notes.append("NOTE The guide names %d colour%s beyond the seven roles: %s. They were added by hand and count as on the palette." % (len(extra), "" if len(extra) == 1 else "s", ", ".join(extra)))
 
     unfilled = False
     try:

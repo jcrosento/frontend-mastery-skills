@@ -13,13 +13,17 @@ from . import colour, cssread
 from .judge import SAME, judge
 
 CLOSE = 0.06
-DEFAULT_ROOTS = ("src", "app", "styles", "public", "pages", "components")
+DEFAULT_ROOTS = (".",)  # the whole project; cssread skips dependencies, build output, backups, design/, docs/ and tests
 SCOPE = "Colour, type and corner shape change. Layout and behaviour do not."
 
 
+def _said(roots):
+    return "the whole project (%s)" % cssread.SKIPPED_SAID if list(roots) == ["."] else ", ".join(roots)
+
+
 def _current(css, tokens_path):
-    roots = css or [r for r in DEFAULT_ROOTS if os.path.isdir(r)]
-    found = cssread.scan(roots) if roots else {"colours": {}, "fonts": {}, "files": 0}
+    roots = css or list(DEFAULT_ROOTS)
+    found = cssread.scan(roots)
     named = {}
     if tokens_path and os.path.isfile(tokens_path):
         try:
@@ -45,6 +49,14 @@ def plan(folder, mode="auto", css=None, tokens_path=os.path.join("design", "toke
         evidence = {}
     roots, found, named = _current(css, tokens_path)
     if mode == "auto":
+        if not found["colours"] and not named and found["files"]:
+            # Code is here but no colour was read. Calling that a new site would plan over a product that exists.
+            return 2, [
+                "PLAN could not tell: %d code files under %s, and no colour could be read from them." % (found["files"], ", ".join(roots)),
+            ] + cssread.notes(found, roots) + [
+                "NOTE The colour may come from a component library's defaults, or from files outside the folders read.",
+                "NEXT Ask the user: is this a new site (`--mode new`), or should an existing one be restyled (`--mode redesign --css <the folder with the theme>`)?",
+            ]
         mode = "redesign" if (found["colours"] or named) else "new"
     name = os.path.basename(os.path.normpath(folder))
     token_file = os.path.join(folder, "tokens.proposed.json")
@@ -58,7 +70,7 @@ def plan(folder, mode="auto", css=None, tokens_path=os.path.join("design", "toke
             "STEP 2  fe-concept: one direction that fits the guide's mood line and the product. Reject a second accent colour.",
             "STEP 3  fe-system: turn %s into design/tokens.json. Add the type and radius the guide's by-eye part names." % token_file,
             "STEP 4  fe-build: components read tokens only. No raw hex, no pin or project picture, no copied words.",
-            "STEP 5  inspire.py judge %s --css src   (must print VERDICT READY)" % folder,
+            "STEP 5  inspire.py judge %s --css .   (must print VERDICT READY)" % folder,
             "STEP 6  fe-second-eye by a different model, then the gates fe-master lists for a launch.",
         ]
         if families:
@@ -66,7 +78,8 @@ def plan(folder, mode="auto", css=None, tokens_path=os.path.join("design", "toke
         lines.append("NEXT Do STEP 1 now.")
         return 0, lines
 
-    lines.append("CURRENT %d colours in %d files under %s; %d font famil%s%s" % (len(found["colours"]), found["files"], ", ".join(roots) or "(no style folders found)", len(found["fonts"]), "y" if len(found["fonts"]) == 1 else "ies", "; %d named in %s" % (len(named), tokens_path) if named else ""))
+    lines.append("CURRENT %d colours in %d files under %s; %d font famil%s%s" % (len(found["colours"]), found["files"], _said(roots), len(found["fonts"]), "y" if len(found["fonts"]) == 1 else "ies", "; %d named in %s" % (len(named), tokens_path) if named else ""))
+    lines += cssread.notes(found, roots)
     if not found["colours"] and not named:
         lines += ["NOTE No colours were found in this project. Pass the folders to read: --css <dir> ...", "NEXT Run plan again with --css, or use --mode new."]
         return 2, lines
