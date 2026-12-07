@@ -2,6 +2,9 @@
 
 | title | category | stack | proven | uses | source |
 |---|---|---|---|---|---|
+| One content edge per page | layout | css | false | 0 | fe-foundations, hero 1240 beside sections 1200 |
+| Four columns on a phone | layout | css | false | 0 | fe-foundations, 4 / 8 / 12 by width |
+| One primary action per screenful | ux | css, ux | false | 0 | Hick and focus, sheet plus sticky bar |
 | Reserve hero height to kill CLS | performance | css, astro, wordpress | true | 1 | first scan run, trace bottleneck |
 | Preload the LCP image | performance | html | true | 1 | first scan run, trace bottleneck |
 | Cookie banner must not cover the primary CTA | component | css, ux | true | 1 | first scan run, elements census |

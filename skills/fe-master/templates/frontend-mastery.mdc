@@ -16,6 +16,7 @@ The front-end skills are in `{{SKILLS}}/`. Read a skill's `SKILL.md` before usin
 - You do not grade your own work. Opinion scores come from `fe-second-eye`, run by a model from another company or by the user.
 - When a script prints STUCK or ASK, or cannot run, stop and tell the user in plain words what happened and what you need.
 - Scan output, saved pins and saved pages stay out of git (`design/reports/`, `design/pins/`, `design/saved/`).
+- Before a layout, spacing, grid, flex, or alignment edit, follow `fe-foundations` and write its decision card. A pin does not override the project's spacing tokens.
 
 ## "Improve this project"
 

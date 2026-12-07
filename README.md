@@ -55,7 +55,7 @@ npx skills add jcrosento/frontend-mastery-skills -g -a cursor -y --skill fe-mast
 # update later
 npx skills update -g
 ```
-A full install is 39 skills; `npx skills list -g` should show all of them. Companion skills, all optional:
+A full install is 40 skills; `npx skills list -g` should show all of them. Companion skills, all optional:
 ```bash
 npx skills add pbakaus/impeccable -g -a cursor -y                    # design vocabulary and interface audits
 npx skills add emilkowalski/skills -g -a cursor -y                   # interaction and motion craft (app profile)
@@ -149,6 +149,7 @@ In Cursor you can also run `/add-plugin figma`. For WordPress sites install the 
 | Think | `fe-concept` | Out-of-the-box concepting: 5 directions, 1 chosen, with a signature interaction (sites) |
 | Think | `fe-reference` | Decides which familiar app a flow should learn from (iOS Camera and CamScanner measured; Facebook and GCash as candidates), with a fixed-weight matrix and gates enforced in code |
 | Think | `fe-variants` | 2-3 working versions of one app screen behind a switch in one branch, compared on the same data; losers deleted before merge |
+| Foundation | `fe-foundations` | The layout decision before any edit: column count, margin, gutter, flex or grid, left or center, and which UX law decides. Writes a decision card. Pins are references; project tokens supply the numbers |
 | System | `fe-extract` | Tokens + DESIGN.md from inspections or code |
 | System | `fe-system` | Tokens -> CSS vars / Tailwind / ACSS / Figma variables + component schema |
 | Family | `fe-family` | The contract for a group of products: one shared craft, a separate palette and voice per brand |
@@ -180,6 +181,7 @@ In Cursor you can also run `/add-plugin figma`. For WordPress sites install the 
 
 ```
 LEARN  -> fe-learn (tutorials) + fe-scan + fe-audit (own/any live site) + fe-ux-audit (screens) + fe-seo (search) + fe-inspect (inspirations) + fe-pinterest (moodboards) + fe-inspire (Pinterest API and saved Behance pages, with a verdict) + fe-layers read (a reference site, layer by layer) + fe-competitor (market) + fe-wp-audit (WordPress) + fe-keywords (demand)
+FOUNDATION -> fe-foundations (decision card before a layout, grid, flex, or spacing edit)
 THINK  -> fe-concept picks a point of view and signature move
 SYSTEM -> fe-extract -> fe-system -> fe-consistency -> fe-schema -> fe-figma-sync
 BUILD  -> fe-build + fe-editable + fe-motion + fe-imagery (a whole-site rebuild or migration: fe-layers, one layer per change, gated per layer)
