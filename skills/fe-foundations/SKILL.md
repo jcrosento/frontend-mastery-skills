@@ -4,7 +4,7 @@ description: "Decides column count, margin, gutter, flex versus grid, alignment 
 license: MIT
 metadata:
   author: jcrosento
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # fe-foundations
@@ -26,8 +26,9 @@ Skip it for a colour-only change, a copy change, or motion.
 1. `references/laws.md` — which law decides when two pulls conflict.
 2. `references/grid.md` — column count, margin, gutter, and why a phone is 4 columns.
 3. `references/flex-or-grid.md` — which display model for the frame in front of you.
-4. `references/alignment.md` — left, center, or justified.
-5. `references/worked-example.md` — one booking page on a phone, grid overlay on, with the calls already made.
+4. `references/alignment.md` — left, center, or justified text.
+5. `references/spacing.md` — where free space goes: one gap for peers, one inset per region, equal tracks, space-between only for a two-end row.
+6. `references/worked-example.md` — one booking page on a phone, grid overlay on, with the calls already made.
 
 If the project has spacing tokens (`--s*`, gutter, container, or `design/tokens.json`), those numbers win over a pin. A pin teaches the structure. Say when you depart from it.
 
@@ -45,6 +46,10 @@ Margin / gutter: <tokens or px> — source: MEASURED | tokens | pin
 Display: grid | flex | block — because <1D or 2D>
 Alignment: left | center — because <one sentence>
 Justify text: no
+Distribution: gap | equal tracks | space-between — because <one sentence>
+Peers sharing one gap:
+Two-end rows:
+Inset shared by heading and body:
 One left edge shared by:
 Allowed to leave that edge:
 Primary action on this screen:
@@ -60,9 +65,11 @@ A length you did not measure is tagged `tokens` or `pin`. Only a script's report
 
 - Phone: 4 columns. Tablet: 8. Wide: 12. The reason is in `references/grid.md`.
 - Body text is left-aligned. It is never `text-align: justify`.
-- Eyebrow, heading, and lede of one section share one alignment.
+- Eyebrow, heading, and lede of one section share one alignment and one inset.
+- Peers share one gap from the scale. A row that fills the content box uses equal tracks. The track count is the number of peers, not 4, 8, or 12.
+- `space-between` is only for a row with two ends. `space-evenly` and `space-around` are refused on a reading edge.
 - A heading sits closer to the text it introduces than to the block above it.
-- The gap inside a group is smaller than the gap around that group.
+- The gap inside a group is smaller than the gap around that group. Padding is the inset. Gap is the space between siblings.
 - One primary action per screenful. A second gold control waits.
 - The page is one content box. Flex aligns a row. Grid places a region that has rows and columns.
 - Full-bleed photos, a sideways chip rail, a sticky bar, and a dialog may leave the content box. Name them on the card. The last group on the page keeps clear of the sticky bar.

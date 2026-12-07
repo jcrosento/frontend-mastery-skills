@@ -8,11 +8,11 @@ These are the laws the layout pins keep pointing at. Nielsen's ten heuristics st
 
 Related items sit closer to each other than to the next group. The gap inside a card, a row, or a header cluster is smaller than the gap around it.
 
-If two blocks are one idea, pull them together. If they are two ideas, the space between them must be visibly larger than the space inside either one. Even spacing everywhere means nothing is a group.
+If two blocks are one idea, pull them together. If they are two ideas, the space between them must be visibly larger than the space inside either one. Even spacing everywhere means nothing is a group. Peers still share one gap with each other. The way to build that gap is in `references/spacing.md`.
 
 ## Common region
 
-A card, a sheet, or a bar is a boundary. Things inside it belong together even when the gap is ordinary. The boundary is the group, so the text inside does not have to share the page's left edge. It shares the card's left edge.
+A card, a sheet, or a bar is a boundary. Things inside it belong together even when the gap is ordinary. The boundary is the group, so the text inside does not have to share the page's left edge. It shares the card's left edge. The heading and the body share that one inset. A second padding on the body is not a boundary. It is the body leaving its own group.
 
 A section heading that sits outside the card stays on the page edge. The card's own title stays on the card edge. Those are two edges on purpose. What fails is a heading and a card title that say the same thing.
 

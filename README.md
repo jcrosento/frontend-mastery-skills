@@ -149,7 +149,7 @@ In Cursor you can also run `/add-plugin figma`. For WordPress sites install the 
 | Think | `fe-concept` | Out-of-the-box concepting: 5 directions, 1 chosen, with a signature interaction (sites) |
 | Think | `fe-reference` | Decides which familiar app a flow should learn from (iOS Camera and CamScanner measured; Facebook and GCash as candidates), with a fixed-weight matrix and gates enforced in code |
 | Think | `fe-variants` | 2-3 working versions of one app screen behind a switch in one branch, compared on the same data; losers deleted before merge |
-| Foundation | `fe-foundations` | The layout decision before any edit: column count, margin, gutter, flex or grid, left or center, and which UX law decides. Writes a decision card. Pins are references; project tokens supply the numbers |
+| Foundation | `fe-foundations` | The layout decision before any edit: column count, margin, gutter, flex or grid, left or center, where free space goes (one gap, equal tracks, or a two-end row), and which UX law decides. Writes a decision card. Pins are references; project tokens supply the numbers |
 | System | `fe-extract` | Tokens + DESIGN.md from inspections or code |
 | System | `fe-system` | Tokens -> CSS vars / Tailwind / ACSS / Figma variables + component schema |
 | Family | `fe-family` | The contract for a group of products: one shared craft, a separate palette and voice per brand |
