@@ -144,6 +144,7 @@ In Cursor you can also run `/add-plugin figma`. For WordPress sites install the 
 | Observe | `fe-seo` | An SEO auditor's checklist in the order problems block each other: can it be reached, can it be read, is it fast, is it understood; mapped to the scan scripts and one outside checker |
 | Observe | `fe-inspect` | Pixel / element / device teardown of any URL or Figma frame; calibrated measurement of app screenshots (position, size, corner radius), each box re-measured 20 times and refused if it moves, labelled by source app, with the product's own screenshots refused as references |
 | Observe | `fe-competitor` | Deep competitor analysis: UX flows, conversion patterns, SEO, speed, gaps to exploit |
+| Observe | `fe-sitemap` | Conversion IA: product catalog, booking flows, nav and URL map; `inventory.mjs` + `gate.mjs` PASS before nav or slug rollout |
 | Observe | `fe-wp-audit` | Connects to WordPress (MCP Adapter / REST / export ZIP) and audits Elementor + Bricks globals, templates, media, meta, icons, headers |
 | Observe | `fe-keywords` | Keyword planner from competitor URLs, Google Ads Keyword Planner and Search Console; maps keywords to pages |
 | Think | `fe-concept` | Out-of-the-box concepting: 5 directions, 1 chosen, with a signature interaction (sites) |
