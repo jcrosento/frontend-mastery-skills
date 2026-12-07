@@ -19,7 +19,7 @@ export const RULE_PATH = join('.cursor', 'rules', 'frontend-mastery.mdc');
 const MARK = 'frontend-mastery-skills rule';
 const IGNORED = ['design/reports/', 'design/pins/', 'design/saved/', '.agents/node_modules/'];
 // The skills the day-to-day phrases reach. A partial install that lacks one of these would stop halfway.
-export const NEEDED = ['fe-master', 'fe-scan', 'fe-audit', 'fe-ux-audit', 'fe-responsive', 'fe-guard', 'fe-build', 'fe-system', 'fe-pinterest', 'fe-inspire', 'fe-layers', 'fe-second-eye', 'fe-last-eye', 'fe-memory'];
+export const NEEDED = ['fe-master', 'fe-scan', 'fe-audit', 'fe-ux-audit', 'fe-responsive', 'fe-guard', 'fe-build', 'fe-foundations', 'fe-system', 'fe-pinterest', 'fe-inspire', 'fe-layers', 'fe-second-eye', 'fe-last-eye', 'fe-memory'];
 const INSTALL = 'npx skills add jcrosento/frontend-mastery-skills -a cursor -y';
 
 const BACKEND_PACKAGES = /^(prisma|@prisma\/client|drizzle-orm|mongoose|mongodb|pg|mysql2|better-sqlite3|@neondatabase\/serverless|@supabase\/supabase-js|firebase|firebase-admin|express|fastify|hono|koa|@trpc\/server|next-auth|@auth\/core|@clerk\/.+|lucia|stripe|convex|@vercel\/postgres|@upstash\/redis)$/;
