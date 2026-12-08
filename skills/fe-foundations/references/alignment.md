@@ -20,7 +20,7 @@ A long paragraph set in the center is the defect, even when the heading above it
 
 `text-align: justify` is refused for body copy. On a narrow measure it opens rivers and makes the spacing look broken, which is the opposite of even gaps.
 
-When someone asks "is it justified?", answer with the because-clause on the decision card. The alignment is either left or center, and the sentence says why. The word does not mean justified text.
+When someone asks "is it justified?", split the word. The letters are left or center, and the sentence on the card says why. Where the free space between items goes is distribution, and that decision is in `references/spacing.md`. A paragraph that sits further in than its heading is a second inset, not justified text.
 
 ## One group, one alignment
 

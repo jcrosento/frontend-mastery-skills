@@ -2,6 +2,10 @@
 
 Format: date · context · what happened · root cause · fix · rule going forward. Business and analytics figures stay in private baseline folders, not here.
 
+## 2026-12-08 · where the free space goes
+
+- **A paragraph inset from its heading is not justified text.** Root cause: on a phone with the grid overlay on, the hero title sat on the content edge and five thumbnails already shared one gap, but an open accordion set its body about 64px further in than the title while the letters stayed left-aligned. The closed rows were already 44px apart. The missing rule was distribution, not another column count. Fix: `fe-foundations` now separates justified text (still refused) from where free space goes. Peers share one gap token. A filling row is equal tracks, and the track count is the peer count. `space-between` is only a two-end row. A heading and its body share one inset. Rule: do not set `text-align: justify` to even out a block that has a second padding, and do not force five peers onto four page columns.
+
 ## 2026-12-07 · layout decisions before layout edits
 
 - **A cheat sheet is not a column count.** Root cause: grid pins show 4, 8, and 12 columns with several margins, and a phone overlay makes 8 columns look plausible. On a 390px screen, 8 columns are about 30px wide, so type cannot sit on them. A second gold button (sheet plus sticky bar) and a centered eyebrow over a left heading were grouping problems, not column problems. Fix: `fe-foundations` writes a decision card first. Phone stays 4 columns. Flex aligns a row. Grid places a region that has both axes. Body text stays left. One primary action per screenful. Rule: do not edit spacing until the card exists, and do not invent a pixel the scale does not have.

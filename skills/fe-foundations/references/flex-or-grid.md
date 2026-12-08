@@ -9,8 +9,9 @@ Name the frame first: page, region, or component. The frame picks the tool. A pa
 | The page width | One content box: `max-width`, auto margins, padding from the gutter tokens | Continuity. One edge. |
 | A region with rows and columns (cards, a photo set, copy beside media) | CSS grid, with the column count from `references/grid.md` | Both axes are designed. |
 | A row of unknown length (chips, tags, wrapping cards) | Grid with `repeat(auto-fit, minmax(min(100%, <card min>), 1fr))` | The count is not part of the contract. |
-| A single row with a start and an end (title and chevron, price and button, a nav) | Flex, `align-items: center`, gap from the spacing scale | One axis. |
-| A stack of blocks | Block flow, gap from the spacing scale | One column. Grid adds nothing. |
+| A single row with two ends (title and chevron, price and button) | Flex, `align-items: center`, `justify-content: space-between`, a minimum gap from the scale | One axis. The two ends sit on the region's two insets. |
+| Peers that fill the content box | Grid, `repeat(n, minmax(0, 1fr))`, one gap. `n` is the peer count | Equal tracks. Not one item per page column when the counts disagree. |
+| A stack of blocks | Flex column or block flow, one gap from the spacing scale | One column. `space-between` on a stack drifts the first and last apart. |
 | A dialog or sticky bar | The pattern people already know (Jakob). Flex inside it. | It is not a page column. |
 
 ## How they nest
@@ -29,6 +30,6 @@ The page box holds regions. A region that is a grid holds cards. A card's header
 1. One content box for the page.
 2. Regions that are two-dimensional become grid.
 3. Rows inside them become flex.
-4. Then gaps: inside smaller than outside.
+4. Then gaps, from `references/spacing.md`: one gap for peers, one inset per region, inside smaller than outside.
 
 That order is the whole "flexy grid". Grid for the skeleton, flex for the line, both on the same spacing scale.
