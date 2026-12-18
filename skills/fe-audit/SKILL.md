@@ -53,11 +53,11 @@ For each primary CTA on each key page:
 
 ### Booking flow review
 
-- Start with the guest's task. Check the ad promise, direction, party size, availability and calendar opened. Compare a narrow phone and a wide screen, with and without sticky controls. Verify keyboard access and refresh. Record each competitor's public offer and date separately. Never infer its conversion rate.
-- Check the displayed price against a fixture for one and multiple guests. Reconcile due now + due later + mandatory local charges, including the fee basis, currency, deposit vs full payment and discounts. Exercise sold out, failed availability, retry, cancellation and duplicate returns in isolation. Never submit a live payment during an audit.
-- Trace landing → route choice → date → details → payment → verified paid booking. Count distinct eligible sessions reaching each step in order. Deduplicate paid orders and report deposits, booked value, refunds and collected cash separately. Check the provider, booking ledger, consent, tag delivery and Ads attribution individually. A thank-you view or an accepted import alone cannot verify a sale.
-- Separate observation, volunteered reason and hypothesis. A drawer close can be followed by a return. Offer optional fixed choices with a useful next step. Exclude personal details, click IDs and free text. Respect consent. Keep instrumentation in a separate change from the UI. Do not install replay tools by default.
-- Rank reproducible blockers first, then measured losses by affected volume, confidence and effort. Choose one layout hypothesis. Define exposure, primary metric (verified paid bookings per eligible session), guardrails (errors, refunds, acquisition cost), minimum useful effect and sample before rollout. Stop for broken checkout. Label small samples inconclusive.
+- Follow the advertised route into the correct calendar. Check mobile, desktop, keyboard, sticky controls and reload. Record competitor offers with dates. Their conversion rates are unknown.
+- Test one and multiple guests with fixtures. Verify currency, discounts, deposit vs full, due now + balance + mandatory fees. Exercise sold out, timeout, retry, cancellation and duplicate returns offline. Never submit live payments in an audit.
+- Count distinct eligible sessions reaching landing → route → date → details → payment → verified sale in order. Deduplicate paid orders. Separate deposits, booked value, refunds and cash. Verify provider, ledger, consent, tag delivery and Ads attribution independently. A return page or accepted import alone cannot prove payment.
+- Separate behavior, optional feedback and hypotheses. Guests who close can return. Offer fixed choices with useful next steps. Respect consent. Exclude identifiers and free text. Separate tracking fixes from UI changes.
+- Fix blockers first. Rank measured losses by volume, confidence and effort. Test one change. Define exposure, verified paid orders per eligible session, minimum effect, sample and guardrails (errors, refunds, acquisition cost). Stop on checkout failure. Mark small samples inconclusive.
 
 ## 6. Simplicity and efficiency
 - Time to primary task on mobile (stopwatch, cold visitor script: "book a trip for 4 on a date"). Target < 90 s to a submitted inquiry.
