@@ -99,7 +99,7 @@ export function readProject(root) {
     fronts: hit || other || plain ? [] : frontEnds(root, pkg),
     dev,
     tests: Boolean(pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)),
-    has: { specs, design, rules, guides: folders('design/style-guide').map(name => `design/style-guide/${name}`), guard: existsSync(at('design/guard.json')), lessons: existsSync(at('design/LESSONS.md')), rule: existsSync(at(RULE_PATH)) },
+    has: { booking: existsSync(at('assets/js/booking.js')) || existsSync(at('booking/index.html')), specs, design, rules, guides: folders('design/style-guide').map(name => `design/style-guide/${name}`), guard: existsSync(at('design/guard.json')), lessons: existsSync(at('design/LESSONS.md')), rule: existsSync(at(RULE_PATH)) },
   };
 }
 
@@ -123,6 +123,9 @@ export function planFor(project, skills) {
     if (project.framework === 'plain HTML') steps.push('The screens are the .html files: index.html is the home page and every folder with an index.html is a page. The route reader (app-map.mjs) is for JavaScript apps; do not run it here.');
     else if (!project.other) steps.push(`${run('fe-scan', 'app-map.mjs', '--strict')}  the screens and links, read from the code.`);
     if (project.tests) steps.push(`${project.manager || 'npm'} test  on the untouched branch. If it fails now, say so and stop: a broken start cannot be judged.`);
+  }
+  if (project.has.booking) {
+    steps.push('Booking flow: run fe-audit section 5 with fe-ux-audit. Follow each advertised route from the landing page to its calendar on mobile and desktop. Use fixtures for checkout. Check the total, due now, balance and mandatory fees. Separate tracking repairs from the layout test. Report missing funnel counts as unknown and measure verified paid bookings per eligible session.');
   }
   if (project.dev.guessed) steps.push(`${project.framework} serves this product's pages, so the checks run against it, not against a JavaScript dev server. The usual command is below; if the project's README names another command or port, use that and swap the address in every step.`);
   steps.push(`Start the app: ${project.dev.command}  and wait for ${url}  (the tools refuse the name "localhost", so keep the number; if nothing answers there, use http://[::1]:${new URL(url).port} instead)`);
