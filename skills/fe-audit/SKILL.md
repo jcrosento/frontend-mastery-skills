@@ -49,7 +49,15 @@ For each primary CTA on each key page:
 2. Click -> destination, load time, what the user sees first, does the promise match (message match), is the next step obvious?
 3. Form or booking: fields count (target <= 5 for lead, progressive for booking), required marks, input types (tel/email/date), autofill, inline validation, error wording, success state, confirmation email/SMS, calendar/CRM hand-off, what happens on failure, back button safety, abandonment recovery.
 4. Dead ends: pages with no CTA, 404s, external links in the money path, phone numbers not tappable, WhatsApp/Messenger links broken on desktop.
-5. Funnel math: sessions -> CTA clicks -> form starts -> submits -> confirmed, from GA4/Clarity when available; otherwise estimate and mark ESTIMATED. The **conversion bottleneck** is the step with the largest drop multiplied by the ease of fixing it.
+5. Compare the same mature cohort at each step. Show counts, denominators, window, device and source. Missing counts stay unknown. Separate a broken handoff from an unmeasured one.
+
+### Booking flow review
+
+- Follow the advertised route into the correct calendar. Check mobile, desktop, keyboard, sticky controls and reload. Record competitor offers with dates. Their conversion rates are unknown.
+- Test one and multiple guests with fixtures. Verify currency, discounts, deposit vs full, due now + balance + mandatory fees. Exercise sold out, timeout, retry, cancellation and duplicate returns offline. Never submit live payments in an audit.
+- Count distinct eligible sessions reaching landing → route → date → details → payment → verified sale in order. Deduplicate paid orders. Separate deposits, booked value, refunds and cash. Verify provider, ledger, consent, tag delivery and Ads attribution independently. A return page or accepted import alone cannot prove payment.
+- Separate behavior, optional feedback and hypotheses. Guests who close can return. Offer fixed choices with useful next steps. Respect consent. Exclude identifiers and free text. Separate tracking fixes from UI changes.
+- Fix blockers first. Rank measured losses by volume, confidence and effort. Test one change. Define exposure, verified paid orders per eligible session, minimum effect, sample and guardrails (errors, refunds, acquisition cost). Stop on checkout failure. Mark small samples inconclusive.
 
 ## 6. Simplicity and efficiency
 - Time to primary task on mobile (stopwatch, cold visitor script: "book a trip for 4 on a date"). Target < 90 s to a submitted inquiry.
@@ -73,7 +81,7 @@ For each primary CTA on each key page:
 - Long-tail keywords: Google Suggest expansions (alphabet soup + question words + modifiers like price, package, near, best, itinerary, how to get to) for each primary keyword; map to FAQ entries, H2s and new pages (hand to fe-keywords).
 
 ## 10. Feedback loop (keep improving)
-- Instrument: Microsoft Clarity (free heatmaps + recordings) or Hotjar; GA4 funnels; Search Console weekly.
+- Check existing instrumentation and consent coverage first. Use aggregated funnel reports and optional feedback. Require separate approval for any new recording service.
 - Ask: 1-question post-inquiry survey ("What almost stopped you?"), post-trip NPS with a review link, exit-intent on pricing page.
 - Cadence: weekly 30-minute review of recordings for the money path; monthly re-run of fe-scan + fe-audit; log changes and outcomes in `design/LESSONS.md`.
 

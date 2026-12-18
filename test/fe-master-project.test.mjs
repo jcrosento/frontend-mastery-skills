@@ -198,3 +198,24 @@ test('day to day: "Inspiration" is reported beside READY and a missing Python ne
   assert.equal(here.ok, true, here.line);
   assert.match(here.line, /^OK {5}"Inspiration" can run here too \(Python 3\.\d+; \d+\/\d+ selftest checks passed/);
 });
+
+test('booking briefs require evidence on both static and backend sites without flagging unrelated pages', () => {
+  for (const [files, expected] of [
+    [{ 'booking/index.html': '' }, true],
+    [{ 'functions/api/pay.js': '', 'assets/js/booking.js': '' }, true],
+    [{ 'blog/booking-tips/index.html': '' }, false]
+  ]) {
+    const dir = project(null, { 'index.html': '<!doctype html>', ...files });
+    try {
+      const plan = planFor(readProject(dir), '.agents/skills');
+      const review = plan.filter(step => step.startsWith('Booking flow:'));
+      assert.equal(review.length, Number(expected));
+      if (expected) {
+        assert.match(review[0], /fixtures for checkout/);
+        assert.match(review[0], /mandatory fees/);
+        assert.match(review[0], /unknown.*verified paid bookings per eligible session/);
+        assert.ok(plan.indexOf(review[0]) < plan.findIndex(step => step.includes('Start the app')));
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+});
