@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "origin": "https://example.com",
+  "notes": "Replace with your products. Run inventory.mjs first.",
+  "frozenPaths": ["/privacy/", "/terms/"],
+  "rules": {
+    "maxDepthFromHome": 4,
+    "maxHeaderItems": 7,
+    "requireHomeLinkToMoney": true
+  },
+  "nav": {
+    "header": [
+      { "label": "Tours", "href": "/tours/" },
+      { "label": "Reviews", "href": "/reviews/" },
+      { "label": "Book now", "href": "/flagship-product/", "cta": true }
+    ],
+    "footer": [
+      {
+        "section": "Legal",
+        "links": [
+          { "label": "Privacy", "href": "/privacy/" },
+          { "label": "Terms", "href": "/terms/" }
+        ]
+      }
+    ]
+  },
+  "products": [
+    {
+      "id": "flagship",
+      "path": "/flagship-product/",
+      "title": "Flagship tour",
+      "intent": "transactional",
+      "priority": "money",
+      "hub": "/tours/",
+      "nav": "header",
+      "primaryCta": { "label": "Check dates", "href": "/flagship-product/#book" },
+      "primaryKeyword": "example flagship tour"
+    }
+  ],
+  "flows": [
+    {
+      "id": "book-primary",
+      "name": "Home to booked",
+      "maxClicksFromHome": 3,
+      "steps": ["/", "/flagship-product/", "/flagship-product/#book"]
+    },
+    {
+      "id": "trust-verify",
+      "name": "Verify operator",
+      "steps": ["/", "/reviews/", "/about/"]
+    }
+  ]
+}
