@@ -4,7 +4,7 @@ description: "Score a page like an Awwwards jury: Design 40%, Usability 30%, Cre
 license: MIT
 metadata:
   author: jcrosento
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # fe-judge
@@ -25,9 +25,12 @@ Add two gates that must pass regardless of score:
 
 ## Procedure
 1. Load the page at 390 and 1440. Screenshot fold and full.
+   - Look at each opening view before reading metrics. Name the first thing you notice, the next action and one detail worth keeping. Compare that action across widths. Treat attention as a hypothesis.
+   - Check one suspect region against its peers. Follow shared edges and baselines, type roles and line breaks, then icon meaning, size and stroke. Allow deliberate optical offsets. Verify with rendered geometry or pixels. OCR can locate text but misses lost icons and can misread small labels.
+   - Replace “cheap” or “AI-looking” with a visible mismatch and its consequence. Before swapping icons, check the existing set, meaning at display size, source and licence. Leave sound work alone.
 2. Fill the rubric with one evidence line per score (what you saw, where).
 3. List blocking issues (anything that would make a juror score < 6) with the exact fix.
-4. List three upgrades that would lift the weighted score by ≥ 1 point.
+4. Propose up to three justified changes. For a preference, give a test and the result that would keep the original. Fix verified defects independently.
 5. Compute weighted score. Target ≥ 8.0.
 
 ## Output
