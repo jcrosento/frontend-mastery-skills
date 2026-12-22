@@ -257,6 +257,14 @@ node skills/fe-guard/scripts/guard.mjs --base origin/main --final    # also fail
 ```
 What this proves: the change stayed inside the UI folders, no network-facing line changed, every locked control is still present, labelled and in order, the screen did not gain controls, and no written link or redirect points at a screen that does not exist. What it does not prove: that behaviour is identical or that the design is better. The app's own tests and a human review still decide that.
 
+### Check a changed value without starting a redesign
+
+Ask `fe-regress` to review one behavior. In Cursor, select `/fe-regress`. In Codex CLI or its IDE extension, select `$fe-regress`. If the skill is unavailable, ask the agent to read the [worked example](skills/fe-regress/references/behavior-trace.md) from this revision. An older project copy may lack this section.
+
+> Review only. Trace a cancelled destination from its source to the ticket label. Reuse the exact output check, keep the old link case, and show which wrong output the check rejects. Report gaps and rollback risk. No edits or live calls.
+
+Start with a short brief for routine work. The [focused review](skills/fe-regress/SKILL.md#review-one-changed-input-optional) is useful when the UI can still be wrong after the guard passes.
+
 ## Paste a URL, get an audit
 
 ```bash

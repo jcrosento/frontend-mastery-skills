@@ -2,6 +2,10 @@
 
 Format: date · context · what happened · root cause · fix · rule going forward. Business and analytics figures stay in private baseline folders, not here.
 
+## 2026-12-23 · a missing link can still be a rendering bug
+
+In a fictional ticket migration, both a bare label and the required span passed a check for the absence of the old link. The renderer and its own test shared the same mistake. The independent output example caught it. [Reuse a distinguishing assertion](../skills/fe-regress/references/behavior-trace.md) before writing another test.
+
 ## 2026-12-08 · where the free space goes
 
 - **A paragraph inset from its heading is not justified text.** Root cause: on a phone with the grid overlay on, the hero title sat on the content edge and five thumbnails already shared one gap, but an open accordion set its body about 64px further in than the title while the letters stayed left-aligned. The closed rows were already 44px apart. The missing rule was distribution, not another column count. Fix: `fe-foundations` now separates justified text (still refused) from where free space goes. Peers share one gap token. A filling row is equal tracks, and the track count is the peer count. `space-between` is only a two-end row. A heading and its body share one inset. Rule: do not set `text-align: justify` to even out a block that has a second padding, and do not force five peers onto four page columns.
