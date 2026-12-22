@@ -4,7 +4,7 @@ description: "Orchestrator for the front-end skills. Triages a UI request, decid
 license: MIT
 metadata:
   author: jcrosento
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # fe-master
@@ -32,6 +32,7 @@ Classify the request and pick the path:
 | "Analyze competitors / market" | fe-competitor -> gaps list -> optional fe-concept |
 | New site or page with references | full loop: LEARN -> THINK -> SYSTEM -> BUILD -> GATE -> REFLECT |
 | Improve an existing site | fe-inspect (own site) -> fe-judge baseline -> fe-perf + fe-responsive fixes -> fe-concept if score < 7 -> rebuild sections -> GATE |
+| Review one changed or revoked input against a screen or export | fe-regress → “Review one changed input”. Use the existing output rule and tests. For a review alone, stop after reporting evidence and gaps. |
 | Quick tweak | fe-build with DESIGN.md loaded -> fe-responsive on the touched section |
 | Layout, grid, flex, spacing, alignment, justification, equal gaps, or "which columns" | fe-foundations (decision card before any edit; pins are references, project tokens supply numbers) -> then the build path for that profile |
 | Change the UI of an existing app (SaaS, dashboard, internal tool) | fe-scan `app-map.mjs` (read the screens, guards and links from the code first) -> fe-guard (UI-only contract and landmark lock, set up before any UI change; `guard.mjs --audit` must report no holes) -> fe-reference (which familiar app to learn from) -> fe-inspect (measure its screenshots) -> fe-variants (2-3 working options behind a switch) -> fe-responsive -> fe-regress. Backend, schema, auth and network calls do not change on this path |
