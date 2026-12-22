@@ -16,3 +16,4 @@
 | Last eye before a merge | tooling | process | false | 0 | ten-line scorecard, not yet run on a live merge |
 | The builder is not the judge | tooling | process, models | false | 0 | fe-second-eye, research on model self-preference |
 | Sources, tools and datasets | tooling | reference | false | 0 | checked 2026-11-23 |
+| [Trace one input to the screen](../../skills/fe-regress/references/behavior-trace.md) | tooling | regression | false | 0 | fe-regress, fictional ticket migration |
