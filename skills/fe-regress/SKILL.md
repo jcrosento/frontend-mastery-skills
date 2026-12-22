@@ -1,18 +1,26 @@
 ---
 name: fe-regress
-description: "Baseline, regression testing and revision discipline for websites: measure a baseline, re-scan after every change, confirm a regression with a second run before acting, and log revisions with before and after evidence. Use when the user asks about baselines, regression, before and after, QA gates or release checks. Not for the merge call; use fe-last-eye."
+description: "Use for a focused check of a changed input against its UI or export, or for before and after comparisons, baselines, QA gates and release checks. Reuse existing assertions. Recheck metric regressions and record revision evidence. Not for the merge decision. Use fe-last-eye for that."
 license: MIT
 compatibility: Uses fe-scan scripts (run-all, compare), Search Console / GA4 / Clarity connectors when available, and git tags for revision history.
 metadata:
   author: jcrosento
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # fe-regress
 
 Nothing is "better" until the numbers say so twice.
 
-This skill has two halves. Sections 1 to 4 are for a public site with a URL. Section 5 is for an app behind a login, where there is no URL to scan.
+## Review one changed input (optional)
+
+For a focused review, trace one changed or revoked value from the producer to the output rule. Reuse an existing test that distinguishes the required result from a plausible wrong one. Keep a legacy case. See [the worked example](references/behavior-trace.md) for a cancellation, false passes and rollback.
+
+For this focused review alone, return the expected and observed result, gaps and rollback risk here. Skip scans, tags, edits and external calls. This gives no release approval. For an actual change, keep the applicable checks below, including `fe-guard` for apps.
+
+## Full regression workflow
+
+The full workflow has two halves. Sections 1 to 4 are for a public site with a URL. Section 5 is for an app behind a login, where there is no URL to scan.
 
 `npm run scan` works inside a clone of this repository. From an installed copy, call the script directly: `node <skills folder>/fe-scan/scripts/run-all.mjs <url> ...`, where the skills folder is `.agents/skills` in the project or `~/.agents/skills` for a global install.
 
