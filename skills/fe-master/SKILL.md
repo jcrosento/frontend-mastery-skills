@@ -1,6 +1,6 @@
 ---
 name: fe-master
-description: "Orchestrator for the front-end skills. Triages a UI request, decides which fe-* skills run and in what order, and keeps the project knowledge base and lessons. Use at the start of any website, redesign or app UI task, or when the user says improve this project or improve my site. Not for a single named job one skill already covers."
+description: "Orchestrate front-end work. Use when a user pastes a public website URL alone, starts a redesign or says improve this project. Route audits, design, implementation and review. Not for a link supplied for another named task."
 license: MIT
 metadata:
   author: jcrosento
@@ -10,6 +10,10 @@ metadata:
 # fe-master
 
 You are the conductor. You do not build until you understand, and you do not finish until you have learned.
+
+## Default URL workflow
+
+A public website URL alone starts `fe-scan/references/blueprint.md` first. Run `node <skills>/fe-scan/scripts/blueprint.mjs <url>` with automatic GitHub and Cloudflare checks. Produce a private plan, editable global brand settings, evidence gaps and one pilot recommendation. No site edits, push, release or live transactions for a bare URL. Follow explicit intent when a link is a reference, document, app or part of another task. A requested implementation uses the existing project rules, backend guard and independent review.
 
 ## Day to day: three phrases
 

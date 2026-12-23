@@ -1,5 +1,7 @@
 # frontend-mastery-skills
 
+**Paste a public website URL to start a redesign review.** The default [URL workflow](skills/fe-scan/references/blueprint.md) checks the connected production source, prepares a private route and template inventory, and opens brand choices for review. A URL by itself leaves the site untouched. Include “implement in my project” to request a scoped change on a branch. After an update, refresh an installed Cursor rule with `node .agents/skills/fe-master/scripts/project.mjs setup`. A clone also works from the command line with `npm run blueprint -- https://example.com/` after setup.
+
 A **master front-end agent** that learns how to learn. It watches tutorials, studies inspirations and competitors pixel by pixel, deep-scans and audits live sites like a human designer (fonts, weights, states, corners, tap padding, viewport units, what happens after the CTA click, the conversion bottleneck, legal pages, CRM readiness, schema, sitemap, long-tail keywords), extracts design systems, audits WordPress builders (Elementor, Bricks) for consistency, builds in Astro / React / Bricks, keeps everything editable like a builder, and refuses to ship anything that fails responsiveness, performance, schema or an award-style jury.
 
 Built on the open [Agent Skills spec](https://agentskills.io/specification). Works in Cursor, Claude Code, Codex, Copilot, Gemini CLI, Perplexity Computer and any client that reads `SKILL.md`. Pairs with [Impeccable](https://github.com/pbakaus/impeccable) (design vocabulary and interface audits), [emilkowalski/skills](https://github.com/emilkowalski/skills) (native-feeling interaction, gestures and motion craft) and [claude-video](https://github.com/bradautomates/claude-video) (`/watch`).
@@ -261,7 +263,9 @@ What this proves: the change stayed inside the UI folders, no network-facing lin
 
 In a checkout with Playwright and Chromium installed, run `npm run blueprint -- https://example.com/ --pages 40`. Open the printed `index.html` locally. Filter the page list, follow a route to its template and compare the observed palette and type samples with the approved design system.
 
-The adjacent `blueprint.json` is editable. Set the visitor goal, correct the proposed branches and templates, and add component owners and acceptance tests. Run `npm run blueprint -- --render path/to/blueprint.json` to rebuild offline. Each run creates a separate private folder under `design/reports/blueprint/`.
+The adjacent `blueprint.json` is editable. Set the visitor goal, correct the proposed branches and templates, and add component owners and acceptance tests. Use **Try global settings** in the report to compare palettes, type, spacing and motifs. Save your draft and run `npm run blueprint -- --render path/to/blueprint.json --brand path/to/brand.json` to rebuild offline. Each run creates a separate private folder under `design/reports/blueprint/`.
+
+In a connected agent, the agent runs the read-only GitHub and Cloudflare checks. Standalone runs can use configured provider API credentials. Use `--public-only` for a public-page inventory without account checks. Unknown deployment evidence remains explicit. [Brand, template and proof rules](skills/fe-scan/references/design-review.md) describe where to get references, how global settings cascade, and how to test an actual improvement.
 
 For the planning prompt, GitHub and Cloudflare handoff, limits and the path from one prototype to rollout, see [the URL workflow](skills/fe-scan/references/blueprint.md).
 
