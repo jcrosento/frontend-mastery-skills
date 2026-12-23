@@ -1,6 +1,6 @@
 ---
 name: fe-scan
-description: "Automated scan of a live URL: visits pages on real device profiles, measures every section, walks nav, CTA and form flows, runs monkey testing, records console and network errors, traces the performance bottleneck and pulls PageSpeed data into a graded report. Use when the user pastes a URL to test, scan or grade. Not for a designer's reading; use fe-audit."
+description: "Start a private redesign blueprint for a pasted public website URL alone. Check GitHub and Cloudflare, group routes, preview brand settings or scan device layouts and performance. Use for site inventory and measurement. Not for unrelated links or a designer's critique alone."
 license: MIT
 compatibility: Node 18+, Playwright with Chromium (npx playwright install chromium), gremlins.js (npm i gremlins.js), optional PSI_API_KEY for PageSpeed Insights (25k req/day free) and CRUX_API_KEY for field data. Scripts in scripts/.
 metadata:
@@ -9,6 +9,12 @@ metadata:
 ---
 
 # fe-scan
+
+## Plan a redesign from a pasted URL
+
+For a public website URL alone or with a redesign request, first follow [the URL workflow](references/blueprint.md). Run `node <skills>/fe-scan/scripts/blueprint.mjs <url>` with automatic GitHub and Cloudflare checks. Review the page assignments, fill in brand and component decisions, and return the local plan. The full audit below provides additional evidence for implementation. Follow the user's explicit task when a URL is supplied for another purpose.
+
+## Audit a live site
 
 One URL in, one graded report out. The agent must run the scripts, read the artifacts, and then interpret; never grade from a single desktop screenshot.
 

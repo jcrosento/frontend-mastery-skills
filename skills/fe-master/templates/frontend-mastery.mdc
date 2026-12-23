@@ -1,5 +1,5 @@
 ---
-description: What to do when the user says "Improve this project", "Pinterest board" or "Inspiration", and the rules every UI change follows
+description: Pasted public websites, "Improve this project", "Pinterest board", "Inspiration" and UI change rules
 alwaysApply: true
 ---
 <!-- frontend-mastery-skills rule 1. Written by fe-master/scripts/project.mjs setup. Run setup again to refresh it; do not edit by hand. -->
@@ -17,6 +17,10 @@ The front-end skills are in `{{SKILLS}}/`. Read a skill's `SKILL.md` before usin
 - When a script prints STUCK or ASK, or cannot run, stop and tell the user in plain words what happened and what you need.
 - Scan output, saved pins and saved pages stay out of git (`design/reports/`, `design/pins/`, `design/saved/`).
 - Before a layout, spacing, grid, flex, or alignment edit, follow `fe-foundations` and write its decision card. A pin does not override the project's spacing tokens.
+
+## Pasted public website
+
+A website URL alone starts a private plan. Read `{{SKILLS}}/fe-scan/references/blueprint.md` and run `node {{SKILLS}}/fe-scan/scripts/blueprint.mjs <url>` with automatic GitHub and Cloudflare checks. Return findings, brand controls and a pilot recommendation. No edits, live transactions or publication on a bare URL. Explicit link intent takes precedence. Follow the implementation path below only for requested changes.
 
 ## "Improve this project"
 
