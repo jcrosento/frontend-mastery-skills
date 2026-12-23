@@ -49,6 +49,28 @@ article small{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
 summary{cursor:pointer;display:list-item;padding:10px 0;color:var(--teal)}.shell{padding-bottom:16px}
 footer{padding:36px 0 64px}footer p{font-size:.94rem;margin-bottom:10px;color:var(--muted)}
 [hidden]{display:none!important}
+#studio{border-block:1px solid var(--line);padding:32px 0;margin:40px 0}
+#studio h3{font:400 2rem var(--serif);margin-bottom:8px}
+#studio>p{max-width:70ch;color:var(--muted)}
+#settings,.controls,.editorial{display:grid;gap:16px}
+#settings{margin-top:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+.controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#settings label{font-weight:600;font-size:.9rem}
+#settings input,#settings textarea{min-width:0;font-family:inherit;font-size:1rem}
+#settings input[type=color]{cursor:pointer;padding:4px}
+#settings textarea{display:block;width:100%;resize:vertical;border:1px solid #698582;border-radius:5px;padding:10px;margin-top:6px}
+.editorial{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.buttons,.editorial{grid-column:1/-1}.buttons,.sampleActions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.buttons button{border:1px solid var(--ink);border-radius:6px;min-height:46px;font:inherit;font-weight:600;cursor:pointer;background:var(--paper);color:var(--ink);padding:10px 16px}
+.buttons button:first-child{background:var(--ink);color:white}
+.buttons button:enabled:hover{background:var(--teal);color:white}.buttons button:enabled:active{background:var(--accent);color:var(--ink)}
+.buttons button:disabled{cursor:not-allowed;opacity:.55}
+#specimen{padding:var(--site-gap);border-radius:var(--site-radius);color:var(--site-ink);background:var(--site-paper);border:1px solid var(--line);font:400 var(--site-size)/1.55 var(--site-body);max-width:var(--site-width);display:grid;gap:var(--site-gap);grid-template-columns:minmax(0,1fr)}
+#specimen span{font-size:.88em;font-weight:600}#specimen h4{font:500 clamp(2rem,4vw,3.2rem)/1.1 var(--site-display);margin:0;letter-spacing:-.03em}
+.sampleActions strong{padding:12px 18px;color:var(--site-on-accent);background:var(--site-accent);border-radius:var(--site-radius)}
+.sampleActions u{color:var(--site-link)}#contrast{margin-top:16px;font-weight:600}
+@media(max-width:860px){#settings{grid-template-columns:minmax(0,1fr)}}
+@media print{.buttons{display:none}}
 @media(max-width:900px){
  .spread{display:block}.spread>div:first-child{max-width:none}.metrics{margin-top:32px;gap:32px}.mast{align-items:flex-start;flex-direction:column;padding-top:20px;gap:8px}nav{gap:0 20px;flex-wrap:wrap;padding-bottom:8px}
 }
@@ -73,7 +95,7 @@ footer{padding:36px 0 64px}footer p{font-size:.94rem;margin-bottom:10px;color:va
 <div class="wrap">
 <section id="priorities" class="part"><div class="kicker">01 &nbsp; / &nbsp; Decision brief</div><h2>What to tackle first</h2>{{findings}}</section>
 <section id="brand" class="part"><div class="kicker">02 &nbsp; / &nbsp; Visual language</div><h2>Brand guidelines</h2><div class="swatches">{{palette}}</div>
-<div class="type">{{type}}</div>{{brand}}</section>
+<div class="type">{{type}}</div>{{studio}}{{brand}}</section>
 <section id="map" class="part"><div class="kicker">03 &nbsp; / &nbsp; Information architecture</div><h2>Sitemap by branch</h2>
 <p class="intro">Paths and HTTP responses come from the public pages. Branches and template assignments are proposals. Follow a template link to inspect its content and tests.</p>
 <div class="tools"><label>Find a page<input id="find" type="search" placeholder="Title, path or template"></label><label>Branch<select id="filter"><option value="">All branches</option>{{options}}</select></label><output aria-live="polite">{{routes}} pages</output></div>
@@ -83,7 +105,14 @@ footer{padding:36px 0 64px}footer p{font-size:.94rem;margin-bottom:10px;color:va
 <section id="templates" class="part"><div class="kicker">05 &nbsp; / &nbsp; Page structure</div><h2>Template library</h2><p class="intro">Read each list from top to bottom. These are proposed sections in mobile reading order. Use the same content on desktop.</p>
 <div class="grid">{{contracts}}</div></section>
 <section id="delivery" class="part"><div class="kicker">06 &nbsp; / &nbsp; Implementation</div><h2>Rollout plan</h2>{{steps}}</section>
-<section class="part"><div class="kicker">07 &nbsp; / &nbsp; Evidence</div><h2>Sources and limits</h2>{{sources}}</section>
+<section id="evidence" class="part"><div class="kicker">07 &nbsp; / &nbsp; Evidence</div><h2>Sources and limits</h2>
+<p class="intro">Deployment observations · {{observed}}<code>GitHub · {{github}}</code><code>Cloudflare Pages · {{cloudflare}}</code></p>
+{{sources}}
+<details><summary>What would prove an improvement?</summary>
+<p><b>Implementation.</b> Compare equivalent before and after views, run representative tasks and test the changed templates for keyboard use, responsive layout, accessibility and performance.</p>
+<p><b>Design.</b> Ask an independent reviewer to compare both versions in blind, reversed order against the brief. Watch representative visitors complete the task without coaching.</p>
+<p><b>Outcome.</b> Compare the verified completion rate and harm measures for comparable groups. No outcome is established by this plan.</p>
+</details></section>
 </div></main>
 <footer class="wrap">{{coverage}}<a href="#top">Back to top ↑</a></footer>
 <script>
@@ -104,5 +133,6 @@ function filter(){
 }
 search.addEventListener('input',filter);
 branch.addEventListener('change',filter);
+{{editor}}
 </script>
 </body></html>

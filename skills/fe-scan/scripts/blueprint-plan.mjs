@@ -94,15 +94,14 @@ export function makePlan(data) {
   };
 }
 
-// A connector-enabled agent supplies these observations. Never accept credentials
-// or a provider's full API response. Matching metadata is not release authority.
+// Compare the minimal observations supplied by connectors or standalone metadata reads.
 export function compareDeployment(entry, evidence) {
   const github = evidence?.github || {}, pages = evidence?.pages || {};
   const required = [github.repository, github.branch, github.commit, pages.project, pages.domain,
     pages.repository, pages.branch, pages.commit, pages.status];
   if (!required.every(v => typeof v === 'string' && v.trim()) ||
       ![github.commit, pages.commit].every(s => /^[a-f0-9]{40}$/i.test(s))) {
-    return ['Deployment unknown', 'Confirm both full revisions, project, domain, status, repositories and branches.'];
+    return ['Deployment unknown', 'A complete production source match is missing. Confirm the host, repository, branch and both revisions before implementation.'];
   }
   const mismatch = [];
   if (new URL(entry).hostname !== pages.domain.toLowerCase()) mismatch.push('domain');

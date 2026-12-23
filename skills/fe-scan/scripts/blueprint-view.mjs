@@ -1,10 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { compareDeployment } from './blueprint-plan.mjs';
+import { fields, settings } from './blueprint-brand.mjs';
 
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const list = (items, draw) => items.map(draw).join('');
 const number = i => String(i + 1).padStart(2, '0');
+const template = name => readFileSync(new URL('../templates/' + name, import.meta.url), 'utf8');
+
+function workbench(p) {
+  const v = settings(p, p.settings);
+  const controls = [], notes = [];
+  for (const [key, [name, kind, max]] of Object.entries(fields)) {
+    const value = escape(v[key]);
+    if (kind === 'text') {
+      notes.push(`<label>${name}<textarea maxlength="240" rows="3" name="${key}">${value}</textarea></label>`);
+    } else {
+      const attr = kind === 'color' ? 'type="color"' : kind === 'font' ?
+        'type="text" maxlength="60" pattern="[a-zA-Z][a-zA-Z0-9 \\-]{0,59}" title="One font family name"' :
+        `type="number" min="${kind}" max="${max}" step="1"`;
+      controls.push(`<label>${name}<input ${kind === 'color' ? '' : 'required'} name="${key}" value="${value}" ${attr}></label>`);
+    }
+  }
+  const view = { controls: controls.join(''), notes: notes.join(''), origin: escape(v.origin),
+    sample: escape(p.routes[0].heading || p.site) };
+  return template('brand-workbench.html').replace(/\{\{(\w+)\}\}/g, (_, key) => view[key]);
+}
 const rows = items => list(items, ([title, body], i) =>
   `<div class="row"><span class="num">${number(i)}</span><h3>${escape(title)}</h3><p>${escape(body)}</p></div>`);
 const panel = (item, id, i) => `<article id="${id}">
@@ -28,7 +49,11 @@ export function render(p) {
     site: escape(p.site), goal: escape(p.goal), date: escape(p.captured.slice(0, 10)),
     routes: p.routes.length, branches: branches.length, templates: names.length,
     findings: rows(p.findings), brand: rows(p.brand), steps: rows(p.steps),
-    sources: rows(p.deployment ? [compareDeployment(p.entry, p.deployment), ...p.connections] : p.connections),
+    studio: workbench(p), editor: template('brand-workbench.js'),
+    sources: rows([compareDeployment(p.entry, p.deployment), ...p.connections]),
+    observed: escape(p.deployment?.checkedAt || 'No live check timestamp'),
+    github: escape([p.deployment?.github?.repository, p.deployment?.github?.branch, p.deployment?.github?.commit?.slice(0,12)].filter(Boolean).join(' · ') || 'Unknown'),
+    cloudflare: escape([p.deployment?.pages?.project, p.deployment?.pages?.branch, p.deployment?.pages?.commit?.slice(0,12), p.deployment?.pages?.status].filter(Boolean).join(' · ') || 'Unknown'),
     coverage: list(p.coverage, x => `<p>${escape(x)}</p>`),
     palette: list(p.palette, ([name, hex, usage]) => {
       if (!/^#[a-f0-9]{6}$/i.test(hex)) throw new Error('Use six-digit colors');
