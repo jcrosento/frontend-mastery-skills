@@ -10,6 +10,12 @@ metadata:
 
 # fe-scan
 
+## Plan a redesign from a pasted URL
+
+When a public URL comes with a request for redesign foundations, a brand guide, a sitemap or page templates, use [the URL workflow](references/blueprint.md). Run `node <skills>/fe-scan/scripts/blueprint.mjs <url>` for an editable inventory. Review the page assignments, fill in the brand and component decisions, and use the GitHub and Cloudflare connectors when available to verify the deployed source. Return the local plan for a planning request. The full audit below provides additional evidence for implementation.
+
+## Audit a live site
+
 One URL in, one graded report out. The agent must run the scripts, read the artifacts, and then interpret; never grade from a single desktop screenshot.
 
 ## What a scan does (in order)

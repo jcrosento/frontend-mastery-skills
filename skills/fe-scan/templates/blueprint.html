@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>{{site}} · Site blueprint</title>
+<style>
+:root{--ink:#092f34;--paper:#fbf9f2;--line:#cbd6d0;--muted:#425d5e;--accent:#ffcd4f;--teal:#07675d;--space:clamp(20px,4vw,48px);--serif:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--paper);font:100%/1.55 "Helvetica Neue",Arial,sans-serif;scroll-padding-top:24px}
+*{box-sizing:border-box}body,h1,h2,h3,p,ol{margin:0}body{overflow-wrap:anywhere}a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}a:active{color:var(--ink)}:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.wrap{width:min(1200px,100% - 2 * var(--space));margin:auto}
+.mast,nav,.spread,.metrics,article header,.tools{display:flex;align-items:center;gap:24px}
+.mast{justify-content:space-between;min-height:76px}.seal{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.03em}
+.seal:before{content:"";width:30px;height:30px;background:repeating-linear-gradient(115deg,var(--ink) 0 5px,transparent 5px 8px);border-radius:50%}
+nav a,.route a,summary{display:inline-flex;align-items:center;min-height:44px;font-size:.94rem;font-weight:600}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{background:var(--ink);color:var(--paper);padding:clamp(36px,6vw,80px) 0}
+.spread{align-items:flex-end;justify-content:space-between}.spread>div:first-child{max-width:68%}
+h1,h2{font:400 clamp(2.5rem,5vw,4.6rem)/1.03 var(--serif);letter-spacing:-.048em;text-wrap:balance}
+h1{font-size:clamp(3.25rem,6.6vw,6.4rem);margin:20px 0 24px}
+.kicker,.num,article small,code,.route>span,output{font: .82rem/1.5 ui-monospace,Menlo,monospace}
+.kicker,.num{color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
+.hero .kicker{color:var(--accent)}.lead{font-size:clamp(1.1rem,1.65vw,1.4rem);max-width:58ch;color:#e1edea}
+.metrics{padding:24px 0 4px;border-top:1px solid #557275;gap:clamp(16px,2vw,32px);color:#e1edea}
+.metrics b{display:block;font:400 2.6rem/1.2 var(--serif);color:var(--accent)}
+.part{padding:clamp(40px,6vw,80px) 0;border-bottom:1px solid var(--ink)}
+h2{margin:10px 0 32px}.intro{max-width:68ch;color:var(--muted);margin:-12px 0 24px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,2fr);gap:24px;padding-block:24px;border-top:1px solid var(--line)}
+h3{font-size:1.16rem;line-height:1.32;letter-spacing:-.025em}.row p,article p,small{color:var(--muted)}
+.row .num{padding-top:2px}.swatches,.grid,.shell{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:16px}
+.swatches{margin-bottom:40px}.swatches i{display:block;min-height:96px;border:1px solid #092f3422;border-radius:8px;margin-bottom:12px}
+code,small,.swatches b{display:block}small{font-size:.91rem;margin-top:6px}code{color:var(--muted);margin-top:4px}
+.type{margin-bottom:40px}.type>div{display:grid;grid-template-columns:1fr 1.6fr 1.6fr;gap:24px;border-top:1px solid var(--line);padding:16px 0}
+.type>div:first-child, .type span:first-child{font-weight:600}.type>div:first-child{color:var(--teal)}
+.type span:nth-child(2){font:1.22rem/1.3 var(--serif)}.type>div:first-child span{font:inherit}
+.tools,details{padding:20px;background:#e8efea;border-radius:8px}.tools{flex-wrap:wrap;gap:16px}.tools label{flex:1 1 240px;font-weight:600;font-size:.92rem}
+input,select{border:1px solid #698582;border-radius:5px;font:inherit;font-size:1rem;font-weight:400;display:block;padding:10px;background:white;color:var(--ink);width:100%;min-height:46px;margin-top:6px}
+output{color:var(--teal);padding-top:24px}.branch{margin-top:40px}.branch h3{font:400 1.85rem/1.25 var(--serif);padding-bottom:12px}
+.route{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(150px,24%);align-items:center;gap:24px;padding:16px 0}
+.route small{color:#963b25}.route a{justify-self:start}.route>span{color:var(--muted)}
+.grid,.shell{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+article{padding:clamp(20px,3vw,32px);background:#fffef9;border-radius:8px;border:1px solid var(--line)}
+article:target{outline:3px solid var(--teal)}article h3{font:400 1.85rem/1.1 var(--serif);letter-spacing:-.035em}
+article header{gap:16px;margin-bottom:12px}article p+p{margin-top:8px}article b{color:var(--ink);margin-right:6px}
+ol{padding:8px 16px;margin:20px 0;background:var(--paper);list-style:none;border-left:3px solid var(--accent)}
+li{counter-increment:block;padding:8px 0;display:flex;gap:16px}li+li{border-top:1px solid var(--line)}
+li:before{content:counter(block,decimal-leading-zero);font:.81rem/2 monospace;color:var(--teal)}
+article small{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}details{margin-top:24px;padding-block:8px}
+summary{cursor:pointer;display:list-item;padding:10px 0;color:var(--teal)}.shell{padding-bottom:16px}
+footer{padding:36px 0 64px}footer p{font-size:.94rem;margin-bottom:10px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .spread{display:block}.spread>div:first-child{max-width:none}.metrics{margin-top:32px;gap:32px}.mast{align-items:flex-start;flex-direction:column;padding-top:20px;gap:8px}nav{gap:0 20px;flex-wrap:wrap;padding-bottom:8px}
+}
+@media(max-width:720px){
+ .row{grid-template-columns:28px 1fr;gap:8px}.row p{grid-column:2}.grid,.shell{grid-template-columns:1fr;gap:16px}.metrics{gap:18px;font-size:.9rem}
+ .type>div{grid-template-columns:1fr;gap:4px}.type>div:first-child{display:flex;flex-wrap:wrap;gap:4px 12px}
+ .route{grid-template-columns:64px 1fr;gap:6px}.route>div{grid-column:1/-1}output{padding:0}.swatches{grid-template-columns:1fr 1fr}.tools label{min-width:0}
+}
+@media print{
+ .tools,nav,footer a{display:none}.hero{background:white;color:var(--ink)}.hero *{color:var(--ink)!important}
+ .spread{display:block}.metrics{margin-top:16px}.grid{display:block}article,.row,.route{break-inside:avoid}.route[hidden],.branch[hidden]{display:block!important}
+ article{margin-bottom:16px}h2,h3{break-after:avoid}.part{padding:24px 0}.wrap{width:100%}
+}
+</style>
+</head>
+<body id="top">
+<header class="mast wrap"><div class="seal">Frontend Mastery</div>
+<nav aria-label="Document"><a href="#priorities">Priorities</a><a href="#brand">Brand</a><a href="#map">Sitemap</a><a href="#shell">Components</a><a href="#templates">Templates</a><a href="#delivery">Rollout</a></nav></header>
+<main>
+<div class="hero"><div class="wrap spread"><div><div class="kicker">Site blueprint &nbsp; / &nbsp; {{date}}</div><h1>{{site}}</h1><p class="lead">{{goal}}</p></div>
+<div class="metrics"><span><b>{{routes}}</b>Pages</span><span><b>{{branches}}</b>Branches</span><span><b>{{templates}}</b>Templates</span></div></div></div>
+<div class="wrap">
+<section id="priorities" class="part"><div class="kicker">01 &nbsp; / &nbsp; Decision brief</div><h2>What to tackle first</h2>{{findings}}</section>
+<section id="brand" class="part"><div class="kicker">02 &nbsp; / &nbsp; Visual language</div><h2>Brand guidelines</h2><div class="swatches">{{palette}}</div>
+<div class="type">{{type}}</div>{{brand}}</section>
+<section id="map" class="part"><div class="kicker">03 &nbsp; / &nbsp; Information architecture</div><h2>Sitemap by branch</h2>
+<p class="intro">Paths and HTTP responses come from the public pages. Branches and template assignments are proposals. Follow a template link to inspect its content and tests.</p>
+<div class="tools"><label>Find a page<input id="find" type="search" placeholder="Title, path or template"></label><label>Branch<select id="filter"><option value="">All branches</option>{{options}}</select></label><output aria-live="polite">{{routes}} pages</output></div>
+{{map}}</section>
+<section id="shell" class="part"><div class="kicker">04 &nbsp; / &nbsp; Shared components</div><h2>Across the site</h2><div class="grid">{{components}}</div>
+<details><summary>Current internal links on the entry page</summary><div class="shell">{{shell}}</div></details></section>
+<section id="templates" class="part"><div class="kicker">05 &nbsp; / &nbsp; Page structure</div><h2>Template library</h2><p class="intro">Read each list from top to bottom. These are proposed sections in mobile reading order. Use the same content on desktop.</p>
+<div class="grid">{{contracts}}</div></section>
+<section id="delivery" class="part"><div class="kicker">06 &nbsp; / &nbsp; Implementation</div><h2>Rollout plan</h2>{{steps}}</section>
+<section class="part"><div class="kicker">07 &nbsp; / &nbsp; Evidence</div><h2>Sources and limits</h2>{{sources}}</section>
+</div></main>
+<footer class="wrap">{{coverage}}<a href="#top">Back to top ↑</a></footer>
+<script>
+const search=document.querySelector('#find'), branch=document.querySelector('#filter');
+function filter(){
+  let count=0;
+  for(const group of document.querySelectorAll('.branch')){
+    const selected=!branch.value || group.querySelector('h3').textContent===branch.value;
+    let shown=0;
+    for(const row of group.querySelectorAll('.route')){
+      row.hidden=!selected || !row.textContent.toLowerCase().includes(search.value.toLowerCase().trim());
+      if(!row.hidden) shown++;
+    }
+    group.hidden=!shown;
+    count+=shown;
+  }
+  document.querySelector('output').textContent=count ? count+(count===1?' page':' pages') : 'No matches';
+}
+search.addEventListener('input',filter);
+branch.addEventListener('change',filter);
+</script>
+</body></html>

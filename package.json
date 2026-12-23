@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Front-end designer skills for Cursor and other coding agents: scan, audit, build, judge independently, gate, learn.",
   "scripts": {
+    "blueprint": "node skills/fe-scan/scripts/blueprint.mjs",
     "setup": "npm i && npx playwright install chromium",
     "scan": "node skills/fe-scan/scripts/run-all.mjs",
     "scan:deep": "node skills/fe-scan/scripts/deep-scan.mjs",

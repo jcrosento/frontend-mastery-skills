@@ -2,6 +2,7 @@
 
 | title | category | stack | proven | uses | source |
 |---|---|---|---|---|---|
+| Check meaning across route variants | ux | content, localization | false | 0 | [Blueprint review](ux/route-variants.md) |
 | One content edge per page | layout | css | false | 0 | fe-foundations, hero 1240 beside sections 1200 |
 | One inset per region | layout | css | false | 0 | fe-foundations, accordion body about 64px past its heading |
 | Equal gap for peers | layout | css | false | 0 | fe-foundations, five thumbs, 10px gaps, off the scale |

@@ -257,6 +257,14 @@ node skills/fe-guard/scripts/guard.mjs --base origin/main --final    # also fail
 ```
 What this proves: the change stayed inside the UI folders, no network-facing line changed, every locked control is still present, labelled and in order, the screen did not gain controls, and no written link or redirect points at a screen that does not exist. What it does not prove: that behaviour is identical or that the design is better. The app's own tests and a human review still decide that.
 
+## Paste a URL, plan a redesign
+
+In a checkout with Playwright and Chromium installed, run `npm run blueprint -- https://example.com/ --pages 40`. Open the printed `index.html` locally. Filter the page list, follow a route to its template and compare the observed palette and type samples with the approved design system.
+
+The adjacent `blueprint.json` is editable. Set the visitor goal, correct the proposed branches and templates, and add component owners and acceptance tests. Run `npm run blueprint -- --render path/to/blueprint.json` to rebuild offline. Each run creates a separate private folder under `design/reports/blueprint/`.
+
+For the planning prompt, GitHub and Cloudflare handoff, limits and the path from one prototype to rollout, see [the URL workflow](skills/fe-scan/references/blueprint.md).
+
 ## Paste a URL, get an audit
 
 ```bash
